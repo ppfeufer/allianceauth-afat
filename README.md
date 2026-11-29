@@ -52,6 +52,8 @@ ______________________________________________________________________
 - [Settings](#settings)
 - [Permissions](#permissions)
 - [Changelog](#changelog)
+  - [6.3.0 - 2026-10-04](#630---2026-10-04)
+    - [Changed](#changed)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 - [Credits](#credits)
@@ -383,10 +385,26 @@ To customize the module, the following settings can be managed in your admin bac
 | stats_corporation_other | Can see statistics of other corporations |                                                                                                                                                                                 |
 | logs_view               | Can view the modules logs                |                                                                                                                                                                                 |
 
+<!-- changelog:generated:start -->
+
 ## Changelog<a name="changelog"></a>
 
-To keep track of all changes, please read the
-[Changelog](https://github.com/ppfeufer/allianceauth-afat/blob/master/CHANGELOG.md).
+### [6.3.0](https://github.com/ppfeufer/allianceauth-afat/compare/v6.2.1...v6.3.0) - 2026-10-04<a name="630---2026-10-04"></a>
+
+> [!IMPORTANT]
+>
+> **This version needs Alliance Auth v5.5.0 or newer!**
+>
+> Please make sure to update your Alliance Auth instance **before** you install this
+> version; otherwise, an update to Alliance Auth will be pulled in unsupervised.
+
+#### Changed<a name="changed"></a>
+
+- Switch to `httpx2`
+
+See the [full changelog](https://github.com/ppfeufer/allianceauth-afat/blob/master/CHANGELOG.md).
+
+<!-- changelog:generated:end -->
 
 ## Translation Status<a name="translation-status"></a>
 
