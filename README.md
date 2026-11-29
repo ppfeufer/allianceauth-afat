@@ -30,6 +30,7 @@ ______________________________________________________________________
   - [Fat Link Details](#fat-link-details)
   - [Add Fat Link View for FCs](#add-fat-link-view-for-fcs)
   - [Smart Filter: FATs in Time Period](#smart-filter-fats-in-time-period)
+- [Requirements](#requirements)
 - [Installation](#installation)
   - [Bare Metal Installation](#bare-metal-installation)
     - [Step 1: Install the App](#step-1-install-the-app)
@@ -106,6 +107,25 @@ information, see below.
 ### Smart Filter: FATs in Time Period<a name="smart-filter-fats-in-time-period"></a>
 
 ![Smart Filter: FATs in Time Period](https://raw.githubusercontent.com/ppfeufer/allianceauth-afat/master/docs/images/smart-filter-fats-in-time.png "Smart Filter: FATs in Time Period")
+
+<!-- requirements:generated:start -->
+
+## Requirements<a name="requirements"></a>
+
+> [!NOTE]
+>
+> All requirements except Python are installed or updated automatically if needed.
+>
+> If the required Alliance Auth version is higher than your installed version, update Alliance Auth manually first to prevent issues.
+
+| Requirement                                                            | Version constraint |
+| ---------------------------------------------------------------------- | ------------------ |
+| Python                                                                 | `>=3.11,<3.15`     |
+| [Alliance Auth](https://pypi.org/project/allianceauth/)                | `>=5.5,<6`         |
+| [Django EVEOnline SDE](https://pypi.org/project/django-eveonline-sde/) | `>=2`              |
+| [Unidecode](https://pypi.org/project/unidecode/)                       | `>=1.3.4`          |
+
+<!-- requirements:generated:end -->
 
 ## Installation<a name="installation"></a>
 

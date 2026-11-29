@@ -13,7 +13,7 @@ ParsedConfigFiles := $(ConfigFile) $(wildcard $(ConfigFileOverride))
 
 # Extract all config values from $(ConfigFile) and export them as Makefile variables
 ifneq ($(wildcard $(ConfigFile)),)
-TMPFILE := $(shell mkdir -p $(dir $(ConfigFile)) && mktemp $(dir $(ConfigFile))/make_vars.XXXXXX)
+TMPFILE := $(shell mktemp "$${TMPDIR:-/tmp}/make_vars.XXXXXX")
 $(shell /usr/bin/env python3 .make/parse_config.py --mode=make $(ParsedConfigFiles) > $(TMPFILE))
 include $(TMPFILE)
 $(shell rm -f $(TMPFILE))
@@ -93,9 +93,15 @@ graph-models: check-python-venv check-myauth-path
 		-o $(GENERAL__APPNAME)-models.png
 
 # Prepare a new release
-# Update the graph of the models, translation files and the version in the package
+# Updates:
+#    - CHANGELOG.md with a new version section if it doesn't exist
+#    - __version__ in $(GENERAL__PACKAGE)/__init__.py
+#    - package.json version and rebuild node modules
+#    - Translation template
+#    - Versions in README.md
+#    - Requirements in README.md
 .PHONY: prepare-release
-prepare-release: pot graph-models
+prepare-release: pot graph-models requirements
 	@echo "Preparing a release…"
 	@read -p "New Version Number: " new_version; \
 	if ! grep -qE "^## \[$$new_version\]" CHANGELOG.md; then \
