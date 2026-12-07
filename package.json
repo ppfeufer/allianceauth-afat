@@ -1,6 +1,6 @@
 {
     "name": "@ppfeufer/allianceauth-afat",
-    "version": "6.3.0",
+    "version": "6.4.0",
     "type": "module",
     "devDependencies": {
         "@eslint/js": "^10.0.1",
