@@ -48,9 +48,15 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [6.4.0] - 2026-12-07
+
 ### Changed
 
 - Bump `django-eveonline-sde` dependency to >=2.0.0
+
+### Removed
+
+- Support for Python 3.11
 
 ## [6.3.0] - 2026-10-04
 
@@ -2301,6 +2307,7 @@ Finally restart your supervisor services for AA
 [6.2.0]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.1.1...v6.2.0 "v6.2.0"
 [6.2.1]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.2.0...v6.2.1 "v6.2.1"
 [6.3.0]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.2.1...v6.3.0 "v6.3.0"
-[in development]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.3.0...HEAD "In Development"
+[6.4.0]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.3.0...v6.4.0 "v6.4.0"
+[in development]: https://github.com/ppfeufer/allianceauth-afat/compare/v6.4.0...HEAD "In Development"
 [keep a changelog]: http://keepachangelog.com/ "Keep a Changelog"
 [semantic versioning]: http://semver.org/ "Semantic Versioning"
