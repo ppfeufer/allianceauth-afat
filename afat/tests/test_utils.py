@@ -249,7 +249,7 @@ class TestGetOrCreateCharacter(BaseTestCase):
         self.assertEqual(character.character_name, "NewChar")
         mock_corp_filter.assert_called_once_with(corporation_id=33333)
         mock_corp_filter.return_value.exists.assert_called_once_with()
-        mock_create_corp.assert_called_once_with(corp_id=33333)
+        mock_create_corp.assert_called_once_with(corporation_id=33333)
 
     @patch("afat.utils.esi", new=MagicMock())
     @patch("afat.utils.EveCorporationInfo.objects.create_corporation")

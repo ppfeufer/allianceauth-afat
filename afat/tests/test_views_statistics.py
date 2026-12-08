@@ -1,5 +1,7 @@
 # Standard Library
+import csv
 import datetime as dt
+import io
 from http import HTTPStatus
 from unittest.mock import MagicMock, patch
 
@@ -801,8 +803,8 @@ class TestStatistics(BaseTestCase):
             second="",
         )
 
-    @patch("afat.views.statistics.user_has_any_perms", return_value=False)
-    @patch("afat.views.statistics.EveCharacter.objects.get")
+    @patch(MODULE_PATH + ".user_has_any_perms", return_value=False)
+    @patch(MODULE_PATH + ".EveCharacter.objects.get")
     def test_should_return_empty_json_when_corporation_differs_and_user_lacks_perms(
         self, mock_get_character, _mock_user_has_any_perms
     ):
@@ -830,9 +832,9 @@ class TestStatistics(BaseTestCase):
         self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
         self.assertEqual(first=response_content_to_str(response=response), second='""')
 
-    @patch("afat.views.statistics.render")
-    @patch("afat.views.statistics.Fat.objects.filter")
-    @patch("afat.views.statistics.get_or_create_corporation_info")
+    @patch(MODULE_PATH + ".render")
+    @patch(MODULE_PATH + ".Fat.objects.filter")
+    @patch(MODULE_PATH + ".get_or_create_corporation_info")
     def test_should_set_month_average_to_zero_when_corporation_has_no_members(
         self, mock_get_corp, mock_fat_filter, mock_render
     ):
@@ -871,9 +873,7 @@ class TestStatistics(BaseTestCase):
         self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
         self.assertEqual(first=context["months"], second=[(4, 3, 0)])
 
-    @patch(
-        "afat.views.statistics.get_main_character_from_evecharacter", return_value=None
-    )
+    @patch(MODULE_PATH + ".get_main_character_from_evecharacter", return_value=None)
     def test_should_not_add_main_character_when_main_character_is_missing(
         self, _mock_get_main_character
     ):
@@ -895,8 +895,8 @@ class TestStatistics(BaseTestCase):
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
         self.assertEqual(first=res.context["main_chars"], second={})
 
-    @patch("afat.views.statistics.EveCharacter.objects.filter")
-    @patch("afat.views.statistics.get_main_character_from_evecharacter")
+    @patch(MODULE_PATH + ".EveCharacter.objects.filter")
+    @patch(MODULE_PATH + ".get_main_character_from_evecharacter")
     def test_should_accumulate_fats_for_existing_main_character(
         self, mock_get_main_character, mock_character_filter
     ):
@@ -934,13 +934,13 @@ class TestStatistics(BaseTestCase):
             second=2,
         )
 
-    @patch("afat.views.statistics.EveCorporationInfo.objects.filter", return_value=[])
-    @patch("afat.views.statistics.get_average_fats_by_corporations", return_value=[])
-    @patch("afat.views.statistics.get_fats_per_hour", return_value=[])
-    @patch("afat.views.statistics.get_fat_per_weekday", return_value=[])
-    @patch("afat.views.statistics.render", return_value=HttpResponse("ok"))
-    @patch("afat.views.statistics.get_or_create_alliance_info")
-    @patch("afat.views.statistics.Fat.objects.filter")
+    @patch(MODULE_PATH + ".EveCorporationInfo.objects.filter", return_value=[])
+    @patch(MODULE_PATH + ".get_average_fats_by_corporations", return_value=[])
+    @patch(MODULE_PATH + ".get_fats_per_hour", return_value=[])
+    @patch(MODULE_PATH + ".get_fat_per_weekday", return_value=[])
+    @patch(MODULE_PATH + ".render", return_value=HttpResponse("ok"))
+    @patch(MODULE_PATH + ".get_or_create_alliance_info")
+    @patch(MODULE_PATH + ".Fat.objects.filter")
     def test_should_replace_none_ship_with_unknown_in_alliance_statistics(
         self,
         mock_fat_filter,
@@ -988,3 +988,167 @@ class TestStatistics(BaseTestCase):
         context = _mock_render.call_args.kwargs["context"]
         self.assertEqual(first=context["data_stacked"][0], second=["Test Corporation"])
         self.assertEqual(first=context["data_stacked"][1][0][0], second="Unknown")
+
+    def test_should_export_member_fats_as_csv_for_other_corporation(self):
+        """
+        Test that a user with the required permissions can export member FATs as CSV for another corporation.
+
+        :return:
+        """
+
+        request = RequestFactory().get(path="/dummy")
+        request.user = self.user_with_stats_corporation_other
+
+        response = (
+            statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
+                request=request,
+                corpid=2002,
+                year=2020,
+                month=4,
+            )
+        )
+
+        rows = list(csv.reader(io.StringIO(response_content_to_str(response=response))))
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+        self.assertEqual(first=response["Content-Type"], second="text/csv")
+        self.assertEqual(
+            first=response["Content-Disposition"],
+            second='attachment; filename="wayne-food-member-fats-2020-4.csv"',
+        )
+        self.assertEqual(
+            first=[field.strip() for field in rows[0]],
+            second=[
+                "Main Character",
+                "Main Corporation",
+                "Alt",
+                "Alt Corporation",
+                "FAT Count",
+            ],
+        )
+        self.assertEqual(
+            first=[field.strip() for field in rows[1]],
+            second=["Peter Parker", "Wayne Food", "Peter Parker", "Wayne Food", "2"],
+        )
+
+    def test_should_include_alternate_characters_owned_by_corporation_members(self):
+        """
+        Test that the CSV export includes alternate characters owned by corporation members.
+
+        :return:
+        """
+
+        request = RequestFactory().get(path="/dummy")
+        request.user = self.user_with_stats_corporation_other
+
+        response = (
+            statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
+                request=request,
+                corpid=2001,
+                year=2020,
+                month=4,
+            )
+        )
+
+        rows = list(csv.reader(io.StringIO(response_content_to_str(response=response))))
+        data_rows = [[field.strip() for field in row] for row in rows[1:]]
+
+        self.assertIn(
+            member=["Clark Kent", "Wayne Technologies", "Lex Luther", "Lexcorp", "2"],
+            container=data_rows,
+        )
+
+    def test_should_allow_own_corporation_member_to_export_member_fats(self):
+        """
+        Test that a user with the required permissions can export member FATs as CSV for their own corporation.
+
+        :return:
+        """
+
+        request = RequestFactory().get(path="/dummy")
+        request.user = self.user_with_stats_corporation_own
+
+        response = (
+            statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
+                request=request,
+                corpid=2001,
+                year=2020,
+                month=4,
+            )
+        )
+
+        rows = list(csv.reader(io.StringIO(response_content_to_str(response=response))))
+        data_rows = [[field.strip() for field in row] for row in rows[1:]]
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
+        self.assertIn(
+            member=[
+                "Marry Jane",
+                "Wayne Technologies",
+                "Marry Jane",
+                "Wayne Technologies",
+                "1",
+            ],
+            container=data_rows,
+        )
+
+    @patch(MODULE_PATH + ".messages.warning")
+    @patch(MODULE_PATH + ".user_has_any_perms", return_value=False)
+    def test_should_redirect_when_exporting_another_corporation_without_permission(
+        self, _mock_user_has_perms, _mock_warning
+    ):
+        """
+        Test that a user without the required permissions is redirected when attempting to export member FATs for another corporation.
+
+        :param _mock_user_has_perms:
+        :param _mock_warning:
+        :return:
+        """
+
+        request = RequestFactory().get(path="/dummy")
+        request.user = self.user_with_basic_access
+
+        response = (
+            statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
+                request=request,
+                corpid=2002,
+                year=2020,
+                month=4,
+            )
+        )
+
+        self.assertEqual(first=response.status_code, second=HTTPStatus.FOUND)
+        self.assertEqual(first=response.url, second="/fleet-activity-tracking/")
+
+    def test_should_export_only_the_header_when_no_fats_match_the_period(self):
+        """
+        Test that the CSV export only includes the header row when no FATs match the specified period.
+
+        :return:
+        """
+
+        request = RequestFactory().get(path="/dummy")
+        request.user = self.user_with_stats_corporation_other
+
+        response = (
+            statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
+                request=request,
+                corpid=2002,
+                year=2020,
+                month=9,
+            )
+        )
+
+        rows = list(csv.reader(io.StringIO(response_content_to_str(response=response))))
+
+        self.assertEqual(first=len(rows), second=1)
+        self.assertEqual(
+            first=[field.strip() for field in rows[0]],
+            second=[
+                "Main Character",
+                "Main Corporation",
+                "Alt",
+                "Alt Corporation",
+                "FAT Count",
+            ],
+        )

@@ -48,6 +48,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Added
+
+- CSV export for monthly corporation member FAT statistics
+
 ## [6.4.0] - 2026-12-07
 
 ### Changed

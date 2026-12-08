@@ -42,6 +42,11 @@ urls = [
         view=statistics.corporation,
         name="statistics_corporation",
     ),
+    path(
+        route="corporation/<int:corpid>/<int:year>/<int:month>/member-fats-csv/",
+        view=statistics.corporation_member_fats_csv,
+        name="statistics_corporation_member_fats_csv",
+    ),
     # Stats char
     path(
         route="character/",

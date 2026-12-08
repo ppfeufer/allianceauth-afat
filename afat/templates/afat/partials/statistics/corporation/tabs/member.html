@@ -18,6 +18,18 @@
                             <div class="card">
                                 <div class="card-header">
                                     <span class="card-title">{% translate "Main characters" %}</span>
+                                    <span class="float-end">
+                                        <a
+                                            class="btn btn-sm btn-outline-primary"
+                                            href="{% url 'afat:statistics_corporation_member_fats_csv' corp.corporation_id year month %}"
+                                            title="{% translate "Export as CSV" %}"
+                                            data-year="{{ year }}"
+                                            data-month="{{ month }}"
+                                            data-bs-tooltip="afat"
+                                        >
+                                            <i class="fa-solid fa-file-csv"></i>
+                                        </a>
+                                    </span>
                                 </div>
 
                                 <div class="card-body">
