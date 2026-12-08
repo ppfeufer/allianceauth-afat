@@ -37,6 +37,8 @@ def load_allianceauth():
     EveCorporationInfo.objects.all().delete()
     EveCharacter.objects.all().delete()
 
+    characters = []
+
     for character_info in _entities_data.get("EveCharacter"):
         if character_info.get("alliance_id"):
             try:
@@ -66,13 +68,17 @@ def load_allianceauth():
                 alliance=alliance,
             )
 
-        EveCharacter.objects.create(
-            character_id=character_info.get("character_id"),
-            character_name=character_info.get("character_name"),
-            corporation_id=corporation.corporation_id,
-            corporation_name=corporation.corporation_name,
-            corporation_ticker=corporation.corporation_ticker,
-            alliance_id=alliance.alliance_id if alliance else None,
-            alliance_name=alliance.alliance_name if alliance else "",
-            alliance_ticker=alliance.alliance_ticker if alliance else "",
+        characters.append(
+            EveCharacter(
+                character_id=character_info.get("character_id"),
+                character_name=character_info.get("character_name"),
+                corporation_id=corporation.corporation_id,
+                corporation_name=corporation.corporation_name,
+                corporation_ticker=corporation.corporation_ticker,
+                alliance_id=alliance.alliance_id if alliance else None,
+                alliance_name=alliance.alliance_name if alliance else "",
+                alliance_ticker=alliance.alliance_ticker if alliance else "",
+            )
         )
+
+    EveCharacter.objects.bulk_create(characters)

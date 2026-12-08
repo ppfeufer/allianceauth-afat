@@ -6,6 +6,9 @@ Statistics related views
 import calendar
 from collections import Counter, OrderedDict, defaultdict
 
+# Third Party
+from slugify import slugify
+
 # Django
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
@@ -607,6 +610,111 @@ def corporation(  # pylint: disable=too-many-statements too-many-branches too-ma
         template_name="afat/view/statistics/statistics-corporation.html",
         context=context,
     )
+
+
+@login_required()
+@permissions_required(
+    perm=(
+        "afat.stats_corporation_other",
+        "afat.stats_corporation_own",
+        "afat.manage_afat",
+    )
+)
+def corporation_member_fats_csv(
+    request: WSGIRequest, corpid: int = 0000, year: int = None, month: int = None
+) -> HttpResponse:
+    """
+    Export corporation member FATs to CSV
+
+    :param request:
+    :type request:
+    :param corpid:
+    :type corpid:
+    :param year:
+    :type year:
+    :param month:
+    :type month:
+    :return:
+    :rtype:
+    """
+
+    # Check character has permission to view other corps stats
+    if int(request.user.profile.main_character.corporation_id) != int(
+        corpid
+    ) and not user_has_any_perms(
+        user=request.user,
+        perm_list=["afat.stats_corporation_other", "afat.manage_afat"],
+    ):
+        messages.warning(
+            request=request,
+            message=mark_safe(
+                s=gettext(
+                    "<h4>Warning!</h4>"
+                    "<p>You do not have permission to export statistics "
+                    "for that corporation.</p>"
+                )
+            ),
+        )
+
+        return redirect(to="afat:dashboard")
+
+    corp = get_or_create_corporation_info(corporation_id=corpid)
+
+    # Find users who own at least one character in the corporation, then include
+    # all characters owned by those users.
+    corporation_users = CharacterOwnership.objects.filter(
+        character__corporation_id=corpid
+    ).values_list("user", flat=True)
+
+    fats = Fat.objects.filter(
+        character__in=EveCharacter.objects.filter(
+            character_ownership__user__in=corporation_users
+        ),
+        fatlink__created__year=year,
+        fatlink__created__month=month,
+    ).select_related(
+        "character", "character__ownership_records__user__profile__main_character"
+    )
+
+    # Prepare CSV response
+    # Columns: Main Character, Main Corporation, Alt, Alt Corporation, FAT Count
+    # filename = f"{corp_name}-member-fats-{year}-{month}.csv"
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        f'attachment; filename="{slugify(corp.corporation_name)}-member-fats-{year}-{month}.csv"'
+    )
+
+    # Write CSV header
+    response.write(
+        "Main Character, Main Corporation, Alt, Alt Corporation, FAT Count\n"
+    )
+
+    # Write data rows
+    character_fat_counts = (
+        fats.values(
+            "character__character_name",
+            "character__corporation_name",
+            "character__ownership_records__user__profile__main_character__character_name",
+        )
+        .annotate(fat_count=Count("pk"))
+        .order_by(
+            "character__ownership_records__user__profile__main_character__character_name",
+            "character__corporation_name",
+            "character__character_name",
+        )
+    )
+
+    for item in character_fat_counts:
+        response.write(
+            f"{item['character__ownership_records__user__profile__main_character__character_name']},"
+            f"{corp.corporation_name},"
+            f"{item['character__character_name']},"
+            f"{item['character__corporation_name']},"
+            f"{item['fat_count']}"
+            "\n"
+        )
+
+    return response
 
 
 @login_required()
