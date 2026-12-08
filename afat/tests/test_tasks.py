@@ -10,7 +10,7 @@ from unittest.mock import ANY, MagicMock, PropertyMock, patch
 # Third Party
 import kombu
 
-# Alliance Auth
+# Django ESI
 from esi.exceptions import HTTPClientError
 
 # Alliance Auth AFAT

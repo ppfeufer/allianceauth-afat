@@ -10,11 +10,13 @@ import re
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 
+# Django ESI
+from esi.models import Scope, Token
+
 # Alliance Auth
 from allianceauth.authentication.models import CharacterOwnership, User
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.tests.auth_utils import AuthUtils
-from esi.models import Scope, Token
 
 
 class RequestStub:
