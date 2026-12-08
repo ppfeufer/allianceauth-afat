@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Alliance Auth AFAT\n"
 "Report-Msgid-Bugs-To: https://weblate.ppfeufer.de/projects/alliance-auth-apps/allianceauth-afat/\n"
-"POT-Creation-Date: 2026-12-07 16:35+0100\n"
+"POT-Creation-Date: 2026-12-08 15:31+0100\n"
 "PO-Revision-Date: 2026-07-12 09:47+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-autotranslate@weblate.org>\n"
 "Language-Team: Ukrainian <https://weblate.ppfeufer.de/projects/alliance-auth-apps/allianceauth-afat/uk/>\n"
@@ -1071,7 +1071,7 @@ msgid "By main character"
 msgstr "За основним персонажем"
 
 #: afat/templates/afat/partials/statistics/corporation/tabs/member.html:9
-#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:47
+#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:59
 msgid "All characters"
 msgstr "Всі персонажі"
 
@@ -1080,6 +1080,10 @@ msgid "Main characters"
 msgstr "Основні персонажі"
 
 #: afat/templates/afat/partials/statistics/corporation/tabs/member.html:25
+msgid "Export as CSV"
+msgstr ""
+
+#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:37
 #, python-format
 msgid ""
 "\n"
@@ -1090,15 +1094,15 @@ msgstr ""
 "                                            %(corp)s основні персонажі і загальна сума FATів на %(month_name)s %(year)s.\n"
 "                                        "
 
-#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:34
+#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:46
 msgid "This corporation doesn't seem to have any main characters registered."
 msgstr "Ця корпорація не має зареєстрованих основних персонажів."
 
-#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:58
+#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:70
 msgid "This pilot does not seem to have any FATs on any associated character."
 msgstr "Цей пілот немає FATів на жодному з пов'язаних персонажів."
 
-#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:62
+#: afat/templates/afat/partials/statistics/corporation/tabs/member.html:74
 msgid "All characters associated with this main character."
 msgstr "Всі персонажі, пов'язані з цим основним персонажем."
 
@@ -1323,101 +1327,101 @@ msgstr "Листопад"
 msgid "December"
 msgstr "Грудень"
 
-#: afat/views/fatlinks.py:189
+#: afat/views/fatlinks.py:191
 msgid "<h4>Success!</h4><p>Clickable FAT link created!</p><p>Make sure to give your fleet members the link to click so that they get credit for this fleet.</p>"
 msgstr "<h4>Успіх!</h4><p>Створено FAT-посилання!</p><p>Переконайтеся, що ваші члени флоту перейшли за посиланням, щоб отримати відзнаку за цей флот.</p>"
 
-#: afat/views/fatlinks.py:205
+#: afat/views/fatlinks.py:207
 msgid "<h4>Error!</h4><p>Something went wrong when attempting to submit your clickable FAT link.</p>"
 msgstr "<h4>Помилка!</h4><p>Щось пішло не так, коли спробували відправити ваше FAT-посилання.</p>"
 
-#: afat/views/fatlinks.py:218
+#: afat/views/fatlinks.py:220
 msgid "<h4>Warning!</h4><p>You must fill out the form on the \"Add FAT link\" page to create a clickable FAT link</p>"
 msgstr "<h4>Попередження!</h4><p>Вам слід заповнити форму на сторінці \"Додати FAT-посилання\", щоб створити його</p>"
 
-#: afat/views/fatlinks.py:261
+#: afat/views/fatlinks.py:263
 msgid "<h4>Warning!</h4><p>To use the ESI function, you need to be in fleet and you need to be the fleet boss! You can create a clickable FAT link and share it, if you like.</p>"
 msgstr "<h4>Попередження!</h4><p>Щоб використовувати функцію ESI, вам слід бути у флоті і бути босом флоту! Ви можете створити FAT-посилання для вашого персонажа і поділитися ним.</p>"
 
-#: afat/views/fatlinks.py:304
+#: afat/views/fatlinks.py:306
 #, python-brace-format
 msgid "<h4>Warning!</h4><p>Fleet with ID \"{fleet_id}\" for your character {creator__character_name} has already been registered and pilots joining this fleet are automatically tracked.</p>"
 msgstr "<h4>Попередження!</h4><p>Флот з ID \"{fleet_id}\" для вашого персонажа {creator__character_name} вже був зареєстрований і пілоти, що приєднуються до цього флоту, автоматично відстежуються.</p>"
 
-#: afat/views/fatlinks.py:352
+#: afat/views/fatlinks.py:354
 msgid "<h4>Warning!</h4><p>Not Fleet Boss! Only the fleet boss can utilize the ESI function. You can create a clickable FAT link and share it, if you like.</p>"
 msgstr "<h4>Попередження!</h4><p>Не бос флоту! Лише бос флоту може використовувати функцію ESI. Ви можете створити FAT-посилання для вашого персонажа і поділитися ним.</p>"
 
-#: afat/views/fatlinks.py:418
+#: afat/views/fatlinks.py:420
 msgid "<h4>Success!</h4><p>FAT link Created!</p><p>FATs have been queued, they may take a few minutes to show up.</p><p>Pilots who join later will be automatically added until you close or leave the fleet in-game.</p>"
 msgstr "<h4>Успіх!</h4><p>FAT-посилання створено!</p><p>FAT зареєстровано, вони можуть зайняти деякий час для появи у списку FAT.</p><p>Пілоти, які приєднуються пізніше, будуть автоматично додані, поки ви не закриєте або покинете флот у грі.</p>"
 
-#: afat/views/fatlinks.py:460
+#: afat/views/fatlinks.py:462
 msgid "<h4>Error!</h4><p>Something went wrong when attempting to submit your ESI FAT link.</p>"
 msgstr "<h4>Помилка!</h4><p>Щось пішло не так, коли спробували відправити ваше FAT-посилання для ESI.</p>"
 
-#: afat/views/fatlinks.py:500 afat/views/fatlinks.py:627
-#: afat/views/fatlinks.py:680 afat/views/fatlinks.py:825
-#: afat/views/fatlinks.py:937
+#: afat/views/fatlinks.py:502 afat/views/fatlinks.py:629
+#: afat/views/fatlinks.py:682 afat/views/fatlinks.py:827
+#: afat/views/fatlinks.py:939
 msgid "<h4>Warning!</h4><p>The hash provided is not valid.</p>"
 msgstr "<h4>Попередження!</h4><p>Вказаний хеш не є дійсним.</p>"
 
-#: afat/views/fatlinks.py:513
+#: afat/views/fatlinks.py:515
 msgid "<h4>Warning!</h4><p>Sorry, that FAT link is expired. If you were on that fleet, contact your FC about having your FAT manually added.</p>"
 msgstr "<h4>Попередження!</h4><p>На жаль, це FAT-посилання вже закінчилося. Якщо ви були у цьому флоті, зв'яжіться з FC, щоб додати ваш FAT вручну.</p>"
 
-#: afat/views/fatlinks.py:534
+#: afat/views/fatlinks.py:536
 #, python-brace-format
 msgid "<h4>Warning!</h4><p>Cannot register the fleet participation for {character_name}. The character needs to be online.</p>"
 msgstr "<h4>Попередження!</h4><p>Не можна зареєструвати участь у флоті для {character_name}. Персонаж повинен бути онлайн.</p>"
 
-#: afat/views/fatlinks.py:580
+#: afat/views/fatlinks.py:582
 #, python-brace-format
 msgid "<h4>Success!</h4><p>FAT registered for {character_name} at \"{fleet_name}\"</p>"
 msgstr "<h4>Успіх!</h4><p>FAT зареєстровано для {character_name} у \"{fleet_name}\"</p>"
 
-#: afat/views/fatlinks.py:596
+#: afat/views/fatlinks.py:598
 #, python-brace-format
 msgid "<h4>Warning!</h4><p>The selected charcter ({character_name}) is already registered for this FAT link.</p>"
 msgstr "<h4>Попередження!</h4><p>Вибраний персонаж ({character_name}) вже зареєстрований для цього FAT-посилання.</p>"
 
-#: afat/views/fatlinks.py:650
+#: afat/views/fatlinks.py:652
 msgid "<h4>Success!</h4><p>Fleet name successfully changed.</p>"
 msgstr "<h4>Успіх!</h4><p>Назва флоту успішно змінена.</p>"
 
-#: afat/views/fatlinks.py:655
+#: afat/views/fatlinks.py:657
 msgid "<h4>Oh No!</h4><p>Something went wrong!</p>"
 msgstr "<h4>Ой, ні!</h4><p>Щось пішло не так!</p>"
 
-#: afat/views/fatlinks.py:710
+#: afat/views/fatlinks.py:712
 #, python-brace-format
 msgid "<h4>Warning!</h4><p>The system name you entered cannot be found: {system}</p>"
 msgstr "<h4>Попередження!</h4><p>Назва введеної системи не знайдена: {system}</p>"
 
-#: afat/views/fatlinks.py:729
+#: afat/views/fatlinks.py:731
 #, python-brace-format
 msgid "<h4>Warning!</h4><p>The ship type you entered cannot be found: {ship_type}</p>"
 msgstr "<h4>Попередження!</h4><p>Вказаний корабель не знайдено: {ship_type}</p>"
 
-#: afat/views/fatlinks.py:765
+#: afat/views/fatlinks.py:767
 #, python-brace-format
 msgid "<h4>Success!</h4><p>Manual FAT processed.<br>{character_name} has been added flying a {shiptype} in {system}</p>"
 msgstr "<h4>Успіх!</h4><p>Ручний FAT оброблено.<br>{character_name} додано у флот як корабель {shiptype} в {system}</p>"
 
-#: afat/views/fatlinks.py:781
+#: afat/views/fatlinks.py:783
 #, python-brace-format
 msgid "<h4>Information</h4><p>Pilot is already registered for this FAT link.</p><p>Name: {character_name}<br>System: {system}<br>Ship: {shiptype}</p>"
 msgstr "<h4>Інформація</h4><p>Пілот вже зареєстрований для цього FAT-посилання.</p><p>Ім'я: {character_name}<br>Система: {system}<br>Корабель: {shiptype}</p>"
 
-#: afat/views/fatlinks.py:796
+#: afat/views/fatlinks.py:798
 msgid "<h4>Oh No!</h4><p>Manual FAT processing failed! The character name you entered was not found.</p>"
 msgstr "<h4>Ой, ні!</h4><p>Помилка при обробці ручного FAT! Назва персонажа, яку ви ввели, не знайдена.</p>"
 
-#: afat/views/fatlinks.py:844
+#: afat/views/fatlinks.py:846
 msgid "<h4>Oh No!</h4><p>Something went wrong!</p><p>Please make sure to paste the fleet composition here.</p>"
 msgstr "<h4>О ні!</h4><p>Щось пішло не так!</p><p>Впевнись, що постиш фліткомпозицію сюди.</p>"
 
-#: afat/views/fatlinks.py:906
+#: afat/views/fatlinks.py:908
 #, python-brace-format
 msgid "<h4>Success!</h4><p>Fleet snapshot processed: {count} FAT</p>"
 msgid_plural "<h4>Success!</h4><p>Fleet snapshot processed: {count} FATs</p>"
@@ -1426,52 +1430,58 @@ msgstr[1] "<h4>Успіх!</h4><p>Склад флоту успішно обро�
 msgstr[2] "<h4>Успіх!</h4><p>Склад флоту успішно оброблено для {count} FATів</p>"
 msgstr[3] "<h4>Успіх!</h4><p>Склад флоту успішно оброблено для {count} FATів</p>"
 
-#: afat/views/fatlinks.py:1032
+#: afat/views/fatlinks.py:1034
 msgid "<h4>Error!</h4><p>The FAT link hash provided is either invalid or the FAT link has already been deleted.</p>"
 msgstr "<h4>Помилка!</h4><p>Вказаний хеш FAT-посилання не є дійсним або FAT-посилання вже видалено.</p>"
 
-#: afat/views/fatlinks.py:1058
+#: afat/views/fatlinks.py:1060
 #, python-brace-format
 msgid "<h4>Success!</h4><p>The FAT link \"{fatlink_hash}\" and all associated FATs have been successfully deleted.</p>"
 msgstr "<h4>Успіх!</h4><p>FAT-посилання \"{fatlink_hash}\" і всі пов'язані FAT були успішно видалені.</p>"
 
-#: afat/views/fatlinks.py:1100
+#: afat/views/fatlinks.py:1102
 msgid "<h4>Error!</h4><p>The hash provided is either invalid or has been deleted.</p>"
 msgstr "<h4>Помилка!</h4><p>Вказаний хеш не є дійсним або він вже видалений.</p>"
 
-#: afat/views/fatlinks.py:1111
+#: afat/views/fatlinks.py:1113
 msgid "<h4>Error!</h4><p>The hash and FAT ID do not match.</p>"
 msgstr "<h4>Помилка!</h4><p>Хеш і ID FAT не збігаються.</p>"
 
-#: afat/views/fatlinks.py:1131
+#: afat/views/fatlinks.py:1133
 #, python-brace-format
 msgid "<h4>Success!</h4><p>The FAT for {character_name} has been successfully deleted from FAT link \"{fatlink_hash}\".</p>"
 msgstr "<h4>Успіх!</h4><p>FAT для {character_name} було успішно видалено з FAT-посилання \"{fatlink_hash}\".</p>"
 
-#: afat/views/fatlinks.py:1205
+#: afat/views/fatlinks.py:1207
 msgid "<h4>Error!</h4><p>The hash you provided does not match with any FAT link.</p>"
 msgstr "<h4>Помилка!</h4><p>Вказаний хеш не відповідає жодному FAT-посиланню.</p>"
 
-#: afat/views/fatlinks.py:1250
+#: afat/views/fatlinks.py:1252
 msgid "<h4>Success!</h4><p>The FAT link has been successfully re-opened.</p>"
 msgstr "<h4>Успіх!</h4><p>FAT-посилання було успішно повторно відкрито.</p>"
 
-#: afat/views/fatlinks.py:1260
+#: afat/views/fatlinks.py:1262
 msgid "<h4>Warning!</h4><p>This FAT link has already been re-opened. FAT links can be re-opened only once!</p>"
 msgstr "<h4>Попередження!</h4><p>Це FAT-посилання вже було повторно відкрито. FAT-посилання можна повторно відкривати лише один раз!</p>"
 
-#: afat/views/statistics.py:243
+#: afat/views/statistics.py:246
 msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for this character.</p>"
 msgstr "<h4>Попередження!</h4><p>Ви не маєте дозволу переглядати статистику для цього персонажа.</p>"
 
-#: afat/views/statistics.py:263
+#: afat/views/statistics.py:266
 msgid "Unknown"
 msgstr "Невідомо"
 
-#: afat/views/statistics.py:371
+#: afat/views/statistics.py:374
 msgid "This character is in a different corporation and their FATs are not counted towards the statistics of the main corporation."
 msgstr "Цей персонаж перебуває в іншій корпорації, і його FAT-и не враховуються в статистиці основної корпорації."
 
-#: afat/views/statistics.py:449
+#: afat/views/statistics.py:452
 msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for that corporation.</p>"
+msgstr "<h4>Попередження!</h4><p>Ви не маєте дозволу переглядати статистику для цієї корпорації.</p>"
+
+#: afat/views/statistics.py:652
+#, fuzzy
+#| msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for that corporation.</p>"
+msgid "<h4>Warning!</h4><p>You do not have permission to export statistics for that corporation.</p>"
 msgstr "<h4>Попередження!</h4><p>Ви не маєте дозволу переглядати статистику для цієї корпорації.</p>"
