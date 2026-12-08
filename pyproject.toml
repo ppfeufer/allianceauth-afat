@@ -73,6 +73,7 @@ sections = [
     "STDLIB",
     "THIRDPARTY",
     "DJANGO",
+    "ESI",
     "ALLIANCEAUTH",
     "FIRSTPARTY",
     "LOCALFOLDER",
@@ -82,13 +83,16 @@ import_heading_thirdparty = "Third Party"
 import_heading_firstparty = "Alliance Auth AFAT"
 import_heading_allianceauth = "Alliance Auth"
 import_heading_django = "Django"
-known_allianceauth = [ "allianceauth", "esi" ]
+import_heading_esi = "Django ESI"
+known_allianceauth = [ "allianceauth" ]
 known_django = [ "django" ]
+known_esi = [ "esi" ]
 
 [tool.flake8]
 exclude = [ ".git", "*migrations*", ".tox", "dist", "htmlcov" ]
 extend-ignore = [ "E203", "E266", "E501", "W503" ]
 max-line-length = 88
+max-complexity = 18
 select = [ "B", "C", "E", "F", "W", "T4", "B9" ]
 
 [tool.pylint]

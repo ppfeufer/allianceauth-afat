@@ -23,12 +23,14 @@ from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
 
+# Django ESI
+from esi.decorators import token_required
+from esi.models import Token
+
 # Alliance Auth
 from allianceauth.authentication.decorators import permissions_required
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.services.hooks import get_extension_logger
-from esi.decorators import token_required
-from esi.models import Token
 
 # Alliance Auth AFAT
 from afat.constants import RegexPattern
