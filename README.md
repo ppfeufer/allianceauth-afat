@@ -52,9 +52,8 @@ ______________________________________________________________________
 - [Settings](#settings)
 - [Permissions](#permissions)
 - [Changelog](#changelog)
-  - [6.4.0 - 2026-12-07](#640---2026-12-07)
-    - [Changed](#changed)
-    - [Removed](#removed)
+  - [6.5.0 - 2026-12-08](#650---2026-12-08)
+    - [Added](#added)
 - [Translation Status](#translation-status)
 - [Contributing](#contributing)
 - [Credits](#credits)
@@ -157,7 +156,7 @@ Make sure you're in the virtual environment (venv) of your Alliance Auth install
 Then install the latest version:
 
 ```shell
-pip install allianceauth-afat==6.4.0
+pip install allianceauth-afat==6.5.0
 ```
 
 #### Step 2: Update Your AA Settings<a name="step-2-update-your-aa-settings"></a>
@@ -223,7 +222,7 @@ python manage.py esde_load_sde
 Add the app to your `conf/requirements.txt`:
 
 ```text
-allianceauth-afat==6.4.0
+allianceauth-afat==6.5.0
 ```
 
 #### Step 2: Update Your AA Settings<a name="step-2-update-your-aa-settings-1"></a>
@@ -299,7 +298,7 @@ To update your existing installation of AFAT, first enable your
 virtual environment (venv) of your Alliance Auth installation.
 
 ```shell
-pip install allianceauth-afat==6.4.0
+pip install allianceauth-afat==6.5.0
 
 python manage.py collectstatic
 python manage.py migrate
@@ -315,7 +314,7 @@ To update your existing installation of AFAT, all you need to do is to update th
 respective line in your `conf/requirements.txt` file to the latest version.
 
 ```text
-allianceauth-afat==6.4.0
+allianceauth-afat==6.5.0
 ```
 
 Now rebuild your containers:
@@ -390,15 +389,11 @@ To customize the module, the following settings can be managed in your admin bac
 
 ## Changelog<a name="changelog"></a>
 
-### [6.4.0](https://github.com/ppfeufer/allianceauth-afat/compare/v6.3.0...v6.4.0) - 2026-12-07<a name="640---2026-12-07"></a>
+### [6.5.0](https://github.com/ppfeufer/allianceauth-afat/compare/v6.4.0...v6.5.0) - 2026-12-08<a name="650---2026-12-08"></a>
 
-#### Changed<a name="changed"></a>
+#### Added<a name="added"></a>
 
-- Bump `django-eveonline-sde` dependency to >=2.0.0
-
-#### Removed<a name="removed"></a>
-
-- Support for Python 3.11
+- CSV export for monthly corporation member FAT statistics
 
 See the [full changelog](https://github.com/ppfeufer/allianceauth-afat/blob/master/CHANGELOG.md).
 
