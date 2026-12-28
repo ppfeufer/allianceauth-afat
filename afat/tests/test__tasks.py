@@ -13,6 +13,9 @@ import kombu
 # Django ESI
 from esi.exceptions import HTTPClientError
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # Alliance Auth AFAT
 from afat.models import FatLink
 from afat.tasks import (
@@ -25,10 +28,9 @@ from afat.tasks import (
     process_fats,
     update_esi_fatlinks,
 )
-from afat.tests import BaseTestCase
 
 
-class TestLogrotateTask(BaseTestCase):
+class TestLogrotateTask(NoSocketsTestCase):
     """
     Test cases for the logrotate task.
     """
@@ -78,7 +80,7 @@ class TestLogrotateTask(BaseTestCase):
         mock_filter.return_value.delete.assert_called_once()
 
 
-class TestUpdateEsiFatlinks(BaseTestCase):
+class TestUpdateEsiFatlinks(NoSocketsTestCase):
     """
     Test cases for the update_esi_fatlinks task.
     """
@@ -119,6 +121,14 @@ class TestUpdateEsiFatlinks(BaseTestCase):
     def test_logs_message_when_no_esi_fatlinks_to_process(
         self, mock_logger, mock_select_related
     ):
+        """
+        Test that a debug message is logged when there are no ESI FAT links to process.
+
+        :param mock_logger:
+        :param mock_select_related:
+        :return:
+        """
+
         mock_qs = MagicMock()
         mock_qs.exists.return_value = False
         mock_select_related.return_value.filter.return_value.distinct.return_value = (
@@ -130,7 +140,7 @@ class TestUpdateEsiFatlinks(BaseTestCase):
         mock_logger.debug.assert_called_once_with(msg="No ESI FAT links to process")
 
 
-class TestProcessEsiFatlink(BaseTestCase):
+class TestProcessEsiFatlink(NoSocketsTestCase):
     """
     Test cases for the _process_esi_fatlink function.
     """
@@ -211,6 +221,15 @@ class TestProcessEsiFatlink(BaseTestCase):
     def test_handles_error_when_not_fleetboss(
         self, mock_error_handling, mock_check_fleet, mock_client_prop
     ):
+        """
+        Test that the _process_esi_fatlink function handles an error when the user is not the fleet boss.
+
+        :param mock_error_handling:
+        :param mock_check_fleet:
+        :param mock_client_prop:
+        :return:
+        """
+
         mock_fatlink = MagicMock()
         mock_fatlink.hash = "not_fleetboss_hash"
         mock_fatlink.creator.profile.main_character = True
@@ -260,7 +279,7 @@ class TestProcessEsiFatlink(BaseTestCase):
         mock_close_fleet.assert_not_called()
 
 
-class TestEsiFatlinksErrorHandling(BaseTestCase):
+class TestEsiFatlinksErrorHandling(NoSocketsTestCase):
     """
     Test cases for the _esi_fatlinks_error_handling function.
     """
@@ -373,7 +392,7 @@ class TestEsiFatlinksErrorHandling(BaseTestCase):
         fatlink.save.assert_called_once()
 
 
-class TestCloseEsiFleet(BaseTestCase):
+class TestCloseEsiFleet(NoSocketsTestCase):
     """
     Test cases for the _close_esi_fleet function.
     """
@@ -445,7 +464,7 @@ class TestCloseEsiFleet(BaseTestCase):
         )
 
 
-class TestProcessFats(BaseTestCase):
+class TestProcessFats(NoSocketsTestCase):
     """
     Test cases for the process_fats function.
     """
@@ -506,6 +525,14 @@ class TestProcessFats(BaseTestCase):
     @patch("afat.tasks.process_character.si")
     @patch("afat.tasks.group")
     def test_handles_kombu_encode_error(self, mock_group, mock_process_character_si):
+        """
+        Test that the process_fats function handles a Kombu EncodeError gracefully.
+
+        :param mock_group:
+        :param mock_process_character_si:
+        :return:
+        """
+
         data_list = [
             {"character_id": 1, "solar_system_id": 100, "ship_type_id": 200},
         ]
@@ -539,6 +566,13 @@ class TestProcessFats(BaseTestCase):
 
     @patch("afat.tasks.logger")
     def test_does_not_process_for_unknown_data_source(self, mock_logger):
+        """
+        Test that the process_fats function does not process data for an unknown data source.
+
+        :param mock_logger:
+        :return:
+        """
+
         with patch("afat.tasks.group") as mock_group:
             process_fats(
                 data_list=[], data_source="unknown_source", fatlink_hash="test_hash"
@@ -547,7 +581,7 @@ class TestProcessFats(BaseTestCase):
             mock_group.assert_not_called()
 
 
-class TestCheckForEsiFleet(BaseTestCase):
+class TestCheckForEsiFleet(NoSocketsTestCase):
     """
     Test cases for the _check_for_esi_fleet function.
     """
@@ -697,6 +731,15 @@ class TestCheckForEsiFleet(BaseTestCase):
     def test_returns_none_when_fleet_id_does_not_match(
         self, mock_get_token, mock_error_handling, mock_client
     ):
+        """
+        Test that the _check_for_esi_fleet function returns None when the fleet ID does not match.
+
+        :param mock_get_token:
+        :param mock_error_handling:
+        :param mock_client:
+        :return:
+        """
+
         mock_fatlink = MagicMock()
         mock_fatlink.character.character_id = 12345
         mock_fatlink.esi_fleet_id = 67890
@@ -717,7 +760,7 @@ class TestCheckForEsiFleet(BaseTestCase):
         )
 
 
-class TestProcessCharacterTask(BaseTestCase):
+class TestProcessCharacterTask(NoSocketsTestCase):
     """
     Test cases for the process_character task.
     """

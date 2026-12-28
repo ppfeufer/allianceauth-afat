@@ -13,6 +13,7 @@ from django.contrib import admin
 
 # Alliance Auth
 from allianceauth.authentication.models import User
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.admin import (
@@ -34,10 +35,9 @@ from afat.models import (
     Log,
     Setting,
 )
-from afat.tests import BaseTestCase
 
 
-class TestAFatLinkTypeAdmin(BaseTestCase):
+class TestAFatLinkTypeAdmin(NoSocketsTestCase):
     """
     Test cases for the AFatLinkTypeAdmin class.
     """
@@ -242,7 +242,7 @@ class TestAFatLinkTypeAdmin(BaseTestCase):
             mock_success.assert_not_called()
 
 
-class TestAFatLogAdmin(BaseTestCase):
+class TestAFatLogAdmin(NoSocketsTestCase):
     """
     Test cases for the AFatLogAdmin class.
     """
@@ -306,7 +306,7 @@ class TestAFatLogAdmin(BaseTestCase):
         )
 
 
-class TestSettingAdmin(BaseTestCase):
+class TestSettingAdmin(NoSocketsTestCase):
     """
     Test cases for the SettingAdmin class.
     """
@@ -330,7 +330,7 @@ class TestSettingAdmin(BaseTestCase):
             self.assertIsNone(admin_instance.form)
 
 
-class TestDoctrineAdmin(BaseTestCase):
+class TestDoctrineAdmin(NoSocketsTestCase):
     """
     Test cases for the DoctrineAdmin class.
     """
@@ -369,6 +369,12 @@ class TestDoctrineAdmin(BaseTestCase):
             self.assertEqual(admin_instance.list_display, ["field_1", "field_2"])
 
     def test_handles_empty_fields_gracefully(self):
+        """
+        Test that the DoctrineAdmin class handles empty fields gracefully.
+
+        :return:
+        """
+
         Doctrine._meta.get_fields = MagicMock(return_value=[])
 
         with patch.object(DoctrineAdmin, "list_display", new_callable=lambda: []):
@@ -377,7 +383,7 @@ class TestDoctrineAdmin(BaseTestCase):
             self.assertEqual(admin_instance.list_display, [])
 
 
-class TestFatsInTimeFilterAdmin(BaseTestCase):
+class TestFatsInTimeFilterAdmin(NoSocketsTestCase):
     """
     Test cases for the FatsInTimeFilterAdmin class.
     """
@@ -499,6 +505,7 @@ class TestFatsInTimeFilterAdmin(BaseTestCase):
 
         # Cleanup: reload original module to restore state
         admin_orig = sys.modules.get("afat.admin")
+
         if admin_orig is not None:
             # Unregister models to avoid AlreadyRegistered on reload
             for model in (
@@ -572,13 +579,11 @@ class TestFatsInTimeFilterAdmin(BaseTestCase):
             importlib.reload(admin_orig)
 
 
-class TestAFatLinkAdmin(BaseTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+class TestAFatLinkAdmin(NoSocketsTestCase):
+    def setUp(self) -> None:
 
         user = User.objects.create(username="testuser")
-        cls.fat_link = FatLink.objects.create(fleet="Test Fleet", creator=user)
+        self.fat_link = FatLink.objects.create(fleet="Test Fleet", creator=user)
 
     @patch("afat.admin.Count")
     @patch("django.db.models.query.QuerySet.annotate")
@@ -667,7 +672,7 @@ class TestAFatLinkAdmin(BaseTestCase):
         self.assertIsNone(admin_instance.number_of_fats(self.fat_link))
 
 
-class TestAFatAdmin(BaseTestCase):
+class TestAFatAdmin(NoSocketsTestCase):
     """
     Test cases for AFatAdmin class.
     """

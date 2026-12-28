@@ -7,12 +7,14 @@ import importlib
 import sys
 from unittest.mock import patch
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # Alliance Auth AFAT
 from afat.models import FatsInTimeFilter
-from afat.tests import BaseTestCase
 
 
-class TestResgisterSecureGroupsFilters(BaseTestCase):
+class TestRegisterSecureGroupsFilters(NoSocketsTestCase):
     """
     Tests for the register_securegroups_filters function in auth_hooks.py, which conditionally defines filters based on the presence of securegroups.
     """

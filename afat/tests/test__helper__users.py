@@ -1,16 +1,24 @@
+"""
+Tests for afat/helper/users.py.
+"""
+
 # Django
 from django.contrib.contenttypes.models import ContentType
 
 # Alliance Auth
 from allianceauth.authentication.models import Permission, User
 from allianceauth.groupmanagement.models import Group
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.helper.users import users_with_permission
-from afat.tests import BaseTestCase
 
 
-class TestUsersWithPermission(BaseTestCase):
+class TestUsersWithPermission(NoSocketsTestCase):
+    """
+    Test case for the users_with_permission helper function.
+    """
+
     def test_returns_users_with_specific_permission(self):
         """
         Test returns users with specific permission

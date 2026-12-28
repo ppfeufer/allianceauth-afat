@@ -26,23 +26,24 @@ from django.utils import timezone
 
 # Alliance Auth
 from allianceauth.eveonline.models import EveCharacter
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Duration, Fat, FatLink, Log
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import create_fake_user, create_user_from_evecharacter
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 from afat.views import fatlinks as fatlinks_module
 
 MODULE_PATH = "afat.views.fatlinks"
 
 
-class FatlinksViewTestCase(BaseTestCase):
+class TestFatlinksViewBase(NoSocketsTestCase):
     """
     Base test class for fatlinks views
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -50,134 +51,201 @@ class FatlinksViewTestCase(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.character_1101 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Q",
+            corporation_id=2101,
+            corporation_name="Q Continuum",
+            corporation_ticker="LXC",
+            alliance_id=3101,
+            alliance_name="Q Continuum",
+        )
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="Beverly_Crusher")
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1004, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
+        )
+        self.character_1005 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Deanna Troi",
+            corporation_id=2001,
+            corporation_name="Starfleet Command",
+            corporation_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
         )
 
         # Generate some FAT links and FATs
-        cls.afat_link_april_1 = FatLink.objects.create(
+        self.afat_link_april_1 = FatLink.objects.create(
             fleet="April Fleet 1",
             hash="1231",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=4, day=1, tzinfo=dt.timezone.utc),
         )
-        cls.afat_link_april_2 = FatLink.objects.create(
+        self.afat_link_april_2 = FatLink.objects.create(
             fleet="April Fleet 2",
             hash="1232",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=4, day=15, tzinfo=dt.timezone.utc),
         )
-        cls.afat_link_september = FatLink.objects.create(
+        self.afat_link_september = FatLink.objects.create(
             fleet="September Fleet",
             hash="1233",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=9, day=1, tzinfo=dt.timezone.utc),
         )
-        cls.afat_link_september_no_fats = FatLink.objects.create(
+        self.afat_link_september_no_fats = FatLink.objects.create(
             fleet="September Fleet 2",
             hash="1234",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=9, day=1, tzinfo=dt.timezone.utc),
         )
 
         Fat.objects.create(
-            character=cls.character_1101,
-            fatlink=cls.afat_link_april_1,
+            character=self.character_1101,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1001,
-            fatlink=cls.afat_link_april_1,
+            character=self.character_1001,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1002,
-            fatlink=cls.afat_link_april_1,
+            character=self.character_1002,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1003,
-            fatlink=cls.afat_link_april_1,
+            character=self.character_1003,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1004,
-            fatlink=cls.afat_link_april_1,
+            character=self.character_1004,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1005,
-            fatlink=cls.afat_link_april_1,
-            shiptype="Omen",
-        )
-
-        Fat.objects.create(
-            character=cls.character_1001,
-            fatlink=cls.afat_link_april_2,
-            shiptype="Omen",
-        )
-        Fat.objects.create(
-            character=cls.character_1004,
-            fatlink=cls.afat_link_april_2,
-            shiptype="Thorax",
-        )
-        Fat.objects.create(
-            character=cls.character_1002,
-            fatlink=cls.afat_link_april_2,
-            shiptype="Thorax",
-        )
-        Fat.objects.create(
-            character=cls.character_1003,
-            fatlink=cls.afat_link_april_2,
+            character=self.character_1005,
+            fatlink=self.afat_link_april_1,
             shiptype="Omen",
         )
 
         Fat.objects.create(
-            character=cls.character_1001,
-            fatlink=cls.afat_link_september,
+            character=self.character_1001,
+            fatlink=self.afat_link_april_2,
             shiptype="Omen",
         )
         Fat.objects.create(
-            character=cls.character_1004,
-            fatlink=cls.afat_link_september,
+            character=self.character_1004,
+            fatlink=self.afat_link_april_2,
+            shiptype="Thorax",
+        )
+        Fat.objects.create(
+            character=self.character_1002,
+            fatlink=self.afat_link_april_2,
+            shiptype="Thorax",
+        )
+        Fat.objects.create(
+            character=self.character_1003,
+            fatlink=self.afat_link_april_2,
+            shiptype="Omen",
+        )
+
+        Fat.objects.create(
+            character=self.character_1001,
+            fatlink=self.afat_link_september,
+            shiptype="Omen",
+        )
+        Fat.objects.create(
+            character=self.character_1004,
+            fatlink=self.afat_link_september,
             shiptype="Guardian",
         )
         Fat.objects.create(
-            character=cls.character_1002,
-            fatlink=cls.afat_link_september,
+            character=self.character_1002,
+            fatlink=self.afat_link_september,
             shiptype="Omen",
         )
 
 
-class TestOverview(FatlinksViewTestCase):
+class TestOverview(TestFatlinksViewBase):
     """
     Test overview
     """
@@ -213,7 +281,7 @@ class TestOverview(FatlinksViewTestCase):
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
 
 
-class TestAddFatlink(FatlinksViewTestCase):
+class TestAddFatlink(TestFatlinksViewBase):
     """
     Test add fatlink
     """
@@ -267,7 +335,7 @@ class TestAddFatlink(FatlinksViewTestCase):
         self.assertEqual(first=res.status_code, second=HTTPStatus.OK)
 
 
-class TestDetailsFatlink(FatlinksViewTestCase):
+class TestDetailsFatlink(TestFatlinksViewBase):
     """
     Test details fatlink
     """
@@ -527,7 +595,7 @@ class TestDetailsFatlink(FatlinksViewTestCase):
         self.assertFalse(context["link_ongoing"])
 
 
-class TestProcessFatlinkNameChange(FatlinksViewTestCase):
+class TestProcessFatlinkNameChange(TestFatlinksViewBase):
     """
     Test process fatlink name change
     """
@@ -591,6 +659,12 @@ class TestProcessFatlinkNameChange(FatlinksViewTestCase):
         self.assertTrue(any("Something went wrong!" in str(m) for m in messages))
 
     def test_process_fatlink_name_change_invalid_hash_redirects_with_warning(self):
+        """
+        Test process fatlink name change with an invalid hash redirects with a warning message.
+
+        :return:
+        """
+
         self.client.force_login(user=self.user_with_manage_afat)
 
         url = reverse("afat:fatlinks_process_fatlink_name_change", args=["invalidhash"])
@@ -637,7 +711,7 @@ class TestProcessFatlinkNameChange(FatlinksViewTestCase):
         )
 
 
-class TestProcessManualFat(FatlinksViewTestCase):
+class TestProcessManualFat(TestFatlinksViewBase):
     """
     Test process manual fat addition
     """
@@ -1018,7 +1092,7 @@ class TestProcessManualFat(FatlinksViewTestCase):
         self.assertEqual(fats_after, fats_before)
 
 
-class TestReopenFatlink(FatlinksViewTestCase):
+class TestReopenFatlink(TestFatlinksViewBase):
     """
     Test reopen fatlink
     """
@@ -1128,7 +1202,7 @@ class TestReopenFatlink(FatlinksViewTestCase):
         )
 
 
-class TestCloseEsiFatlink(FatlinksViewTestCase):
+class TestCloseEsiFatlink(TestFatlinksViewBase):
     """
     Test close esi fatlink
     """
@@ -1179,7 +1253,7 @@ class TestCloseEsiFatlink(FatlinksViewTestCase):
         self.assertRedirects(response, reverse("afat:dashboard"))
 
 
-class TestDeleteFat(FatlinksViewTestCase):
+class TestDeleteFat(TestFatlinksViewBase):
     """
     Test delete fat
     """
@@ -1340,7 +1414,7 @@ class TestDeleteFat(FatlinksViewTestCase):
         self.assertRedirects(response, reverse("afat:dashboard"))
 
 
-class TestAjaxGetFatsByFatlink(FatlinksViewTestCase):
+class TestAjaxGetFatsByFatlink(TestFatlinksViewBase):
     """
     Test ajax get fats by fatlink
     """
@@ -1414,7 +1488,7 @@ class TestAjaxGetFatsByFatlink(FatlinksViewTestCase):
         )
 
 
-class TestCreateClickableFatlink(FatlinksViewTestCase):
+class TestCreateClickableFatlink(TestFatlinksViewBase):
     """
     Test create clickable fatlink
     """
@@ -1488,14 +1562,21 @@ class TestCreateClickableFatlink(FatlinksViewTestCase):
         self.assertEqual(response.url, reverse("afat:fatlinks_add_fatlink"))
 
     def test_should_redirect_to_add_fatlink_when_request_method_is_not_post(self):
+        """
+        Test should redirect to add fatlink when request method is not POST.
+
+        :return:
+        """
+
         self.client.force_login(self.user_with_manage_afat)
+
         response = self.client.get(reverse("afat:fatlinks_create_clickable_fatlink"))
 
         self.assertEqual(response.status_code, HTTPStatus.FOUND)
         self.assertEqual(response.url, reverse("afat:fatlinks_add_fatlink"))
 
 
-class TestCreateEsiFatlinkCallback(FatlinksViewTestCase):
+class TestCreateEsiFatlinkCallback(TestFatlinksViewBase):
     """
     Test create ESI FAT link callback
     """
@@ -1716,7 +1797,7 @@ class TestCreateEsiFatlinkCallback(FatlinksViewTestCase):
         self.assertTrue(any("Not Fleet Boss" in str(m) for m in messages))
 
 
-class TestCreateEsiFatlink(FatlinksViewTestCase):
+class TestCreateEsiFatlink(TestFatlinksViewBase):
     """
     Test create ESI FAT link
     """
@@ -1809,7 +1890,7 @@ class TestCreateEsiFatlink(FatlinksViewTestCase):
         )
 
 
-class TestAddFatView(BaseTestCase):
+class TestAddFatView(NoSocketsTestCase):
     """
     Test add fat view
     """
@@ -1822,27 +1903,42 @@ class TestAddFatView(BaseTestCase):
         :rtype:
         """
 
-        self.user_with_basic_access = create_fake_user(
+        self.user_with_basic_access = AuthUtils.create_member(
+            username="Basic Access User"
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Basic Access User",
             character_id=2001,
-            character_name="Basic Access User",
-            permissions=["afat.basic_access"],
-            corporation_id=300,
-            corporation_name="Basic Corp",
-            corporation_ticker="BASIC",
+            corp_id=300,
+            corp_name="Basic Corp",
+            corp_ticker="BASIC",
             alliance_id=400,
             alliance_name="Basic Alliance",
-            alliance_ticker="BASIC",
         )
-        self.user_fatlinik_creator = create_fake_user(
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
+        )
+
+        self.user_fatlinik_creator = AuthUtils.create_member(
+            username="Fatlink Creator User"
+        )
+        AuthUtils.add_main_character_2(
+            user=self.user_fatlinik_creator,
+            name="Fatlink Creator User",
             character_id=2000,
-            character_name="Fatlink Creator User",
-            permissions=["afat.add_fatlink"],
-            corporation_id=301,
-            corporation_name="Creator Corp",
-            corporation_ticker="CREAT",
+            corp_id=301,
+            corp_name="Creator Corp",
+            corp_ticker="CREAT",
             alliance_id=401,
             alliance_name="Creator Alliance",
-            alliance_ticker="CREAT",
+        )
+        self.user_fatlinik_creator = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.add_fatlink"],
+            user=self.user_fatlinik_creator,
+            disconnect_signals=True,
         )
 
         # Provide a non-null fleet name and a creator to avoid IntegrityError
@@ -2043,7 +2139,7 @@ class TestAddFatView(BaseTestCase):
         request._messages = FallbackStorage(request)
 
         # Token for the user that will be registered
-        # Use an existing EveCharacter from the test setup (created by create_fake_user)
+        # Use an existing EveCharacter from the test setup
         eve_char = EveCharacter.objects.get(character_id=2001)
         token_mock = MagicMock(character_id=eve_char.character_id)
 
@@ -2176,13 +2272,12 @@ class TestAddFatView(BaseTestCase):
         self.assertTrue(any("already registered" in str(m) for m in messages))
 
 
-class TestProcessFleetSnapshot(BaseTestCase):
+class TestProcessFleetSnapshot(NoSocketsTestCase):
     """
     Tests for process_fleetsnapshot
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -2190,32 +2285,81 @@ class TestProcessFleetSnapshot(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="Beverly_Crusher")
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1004, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
         )
 
     def test_processes_valid_fleet_snapshot_creates_expected_fats(self):

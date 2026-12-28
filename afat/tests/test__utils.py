@@ -1,3 +1,7 @@
+"""
+Test cases for the utility functions in afat.utils.
+"""
+
 # Standard Library
 from unittest.mock import MagicMock, PropertyMock, patch
 
@@ -7,9 +11,9 @@ from allianceauth.eveonline.models import (
     EveCharacter,
     EveCorporationInfo,
 )
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
-from afat.tests import BaseTestCase
 from afat.utils import (
     NoDataError,
     get_or_create_alliance_info,
@@ -18,7 +22,7 @@ from afat.utils import (
 )
 
 
-class TestGetOrCreateAllianceInfo(BaseTestCase):
+class TestGetOrCreateAllianceInfo(NoSocketsTestCase):
     """
     Test the get_or_create_alliance_info function
     """
@@ -72,7 +76,7 @@ class TestGetOrCreateAllianceInfo(BaseTestCase):
         )
 
 
-class TestGetOrCreateCorporationInfo(BaseTestCase):
+class TestGetOrCreateCorporationInfo(NoSocketsTestCase):
     """
     Test the get_or_create_corporation_info function
     """
@@ -137,7 +141,7 @@ class TestGetOrCreateCorporationInfo(BaseTestCase):
             )
 
 
-class TestGetOrCreateCharacter(BaseTestCase):
+class TestGetOrCreateCharacter(NoSocketsTestCase):
     """
     Test the get_or_create_character function
     """
@@ -499,6 +503,16 @@ class TestGetOrCreateCharacter(BaseTestCase):
         mock_create_character,
         mock_client_prop,
     ):
+        """
+        Test that a new character and related objects are created correctly.
+
+        :param mock_filter:
+        :param mock_get:
+        :param mock_create_character:
+        :param mock_client_prop:
+        :return:
+        """
+
         mock_universe = MagicMock()
         mock_universe.PostUniverseIds.return_value.results.return_value = {
             "characters": [{"id": 12345}]

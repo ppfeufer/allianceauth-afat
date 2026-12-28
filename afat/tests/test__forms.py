@@ -5,6 +5,9 @@ Tests for forms in AFAT
 # Standard Library
 from unittest.mock import patch
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # Alliance Auth AFAT
 from afat.forms import (
     AFatClickFatForm,
@@ -18,10 +21,9 @@ from afat.forms import (
     sanitize_cleaned_data,
 )
 from afat.models import Doctrine
-from afat.tests import BaseTestCase
 
 
-class TestGetMandatoryFormLabelText(BaseTestCase):
+class TestGetMandatoryFormLabelText(NoSocketsTestCase):
     """
     Test get_mandatory_form_label_text function
     """
@@ -44,7 +46,7 @@ class TestGetMandatoryFormLabelText(BaseTestCase):
         )
 
 
-class TestSanitizeCleanedData(BaseTestCase):
+class TestSanitizeCleanedData(NoSocketsTestCase):
     """
     Test sanitize_cleaned_data function
     """
@@ -216,7 +218,7 @@ class TestSanitizeCleanedData(BaseTestCase):
         self.assertEqual(result["field"], "Hello\nWorld!")
 
 
-class TestAFatEsiFatForm(BaseTestCase):
+class TestAFatEsiFatForm(NoSocketsTestCase):
     """
     Test AFatEsiFatForm
     """
@@ -307,7 +309,7 @@ class TestAFatEsiFatForm(BaseTestCase):
         self.assertEqual(form.cleaned_data["doctrine_esi"], "Doc 😃\nLine")
 
 
-class TestAFatManualFatForm(BaseTestCase):
+class TestAFatManualFatForm(NoSocketsTestCase):
     """
     Test AFatManualFatForm
     """
@@ -398,7 +400,7 @@ class TestAFatManualFatForm(BaseTestCase):
         self.assertEqual(form.cleaned_data["shiptype"], "Ship Type")
 
 
-class TestAFatClickFatForm(BaseTestCase):
+class TestAFatClickFatForm(NoSocketsTestCase):
     """
     Test AFatClickFatForm
     """
@@ -494,7 +496,7 @@ class TestAFatClickFatForm(BaseTestCase):
             self.assertEqual(form.cleaned_data["doctrine"], "Doc 😃\nLine")
 
 
-class TestFatLinkEditForm(BaseTestCase):
+class TestFatLinkEditForm(NoSocketsTestCase):
     """
     Test FatLinkEditForm
     """
@@ -569,7 +571,7 @@ class TestFatLinkEditForm(BaseTestCase):
         self.assertIn("fleet", form.errors)
 
 
-class TestSettingAdminForm(BaseTestCase):
+class TestSettingAdminForm(NoSocketsTestCase):
     """
     Test SettingAdminForm
     """
@@ -676,7 +678,7 @@ class TestSettingAdminForm(BaseTestCase):
         self.assertTrue(keys.issubset(set(form.cleaned_data.keys())))
 
 
-class TestDoctrineAdminForm(BaseTestCase):
+class TestDoctrineAdminForm(NoSocketsTestCase):
     """
     Tests for the Doctrine admin form.
     """
@@ -756,7 +758,7 @@ class TestDoctrineAdminForm(BaseTestCase):
         self.assertEqual(form.cleaned_data["notes"], "Note 😊 more\nend")
 
 
-class TestFleetSnapshotForm(BaseTestCase):
+class TestFleetSnapshotForm(NoSocketsTestCase):
     """
     Tests for the Fleet Snapshot form.
     """
