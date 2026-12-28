@@ -13,13 +13,13 @@ from django.db.models.signals import pre_save
 # Alliance Auth
 from allianceauth.authentication.models import CharacterOwnership, User
 from allianceauth.authentication.signals import assign_state_on_active_change
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models.smart_filter import BaseFilter, FatsInTimeFilter, _get_threshold_date
-from afat.tests import BaseTestCase
 
 
-class TestBaseFilter(BaseTestCase):
+class TestBaseFilter(NoSocketsTestCase):
     """
     Test cases for the BaseFilter class.
     """
@@ -63,7 +63,7 @@ class TestBaseFilter(BaseTestCase):
             BaseFilter.audit_filter(obj, [])
 
 
-class TestGetThresholdDate(BaseTestCase):
+class TestGetThresholdDate(NoSocketsTestCase):
     """
     Test cases for the _get_threshold_date function.
     """
@@ -136,7 +136,7 @@ class TestGetThresholdDate(BaseTestCase):
         self.assertNotIn("QuerySet", module_without_type_checking.__dict__)
 
 
-class TestFatsInTimeFilter(BaseTestCase):
+class TestFatsInTimeFilter(NoSocketsTestCase):
     """
     Test cases for the FatsInTimeFilter class.
     """

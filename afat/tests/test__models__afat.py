@@ -11,20 +11,21 @@ from django.utils import timezone
 
 # Alliance Auth
 from allianceauth.eveonline.models import EveCharacter
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Doctrine, Fat, FatLink, FleetType, get_hash_on_save
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import create_user_from_evecharacter
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 
 
-class TestGetHashOnSave(BaseTestCase):
+class TestGetHashOnSave(NoSocketsTestCase):
     """
     Tests for the get_hash_on_save function
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -32,32 +33,81 @@ class TestGetHashOnSave(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="Beverly_Crusher")
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1004, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
         )
 
     def test_get_hash_on_save_returns_30_char_unique(self):
@@ -112,7 +162,7 @@ class TestGetHashOnSave(BaseTestCase):
         self.assertFalse(FatLink.objects.filter(hash=result).exists())
 
 
-class TestFleetType(BaseTestCase):
+class TestFleetType(NoSocketsTestCase):
     """
     Tests for the FleetType model
     """
@@ -153,13 +203,12 @@ class TestFleetType(BaseTestCase):
         self.assertFalse(reloaded_disabled.is_enabled)
 
 
-class TestFatLink(BaseTestCase):
+class TestFatLink(NoSocketsTestCase):
     """
     Tests for the FatLink model
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -167,32 +216,81 @@ class TestFatLink(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="Beverly_Crusher")
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1004, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
         )
 
     def test_str_returns_fleet_and_hash(self):
@@ -299,13 +397,12 @@ class TestFatLink(BaseTestCase):
             FatLink.__getattribute__ = original_getattribute
 
 
-class TestFat(BaseTestCase):
+class TestFat(NoSocketsTestCase):
     """
     Tests for the Fat model
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -313,22 +410,41 @@ class TestFat(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1001, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
+        )
+        self.character_1002 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Jean Luc Picard",
+            corporation_id=2001,
+            corporation_name="Starfleet Command",
+            corporation_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
         )
 
         # Create a FatLink to associate with Fat instances
-        cls.fatlink = FatLink.objects.create(
+        self.fatlink = FatLink.objects.create(
             created=timezone.now(),
             fleet="FatModel Fleet",
-            creator=cls.user_with_add_fatlink,
-            character=cls.character_1001,
+            creator=self.user_with_add_fatlink,
+            character=self.character_1001,
             hash=get_hash_on_save(),
         )
 
@@ -378,7 +494,7 @@ class TestFat(BaseTestCase):
         self.assertIsNone(fat.shiptype)
 
 
-class TestDoctrineModel(BaseTestCase):
+class TestDoctrineModel(NoSocketsTestCase):
     """
     Tests for the Doctrine model
     """

@@ -2,26 +2,25 @@
 Test checks for installed modules we might use
 """
 
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
+
 # Alliance Auth AFAT
 from afat.models import Setting
-from afat.tests import BaseTestCase
 
 
-class TestSettingModel(BaseTestCase):
+class TestSettingModel(NoSocketsTestCase):
     """
     Test the Setting model
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Setup the test class.
 
         :return:
         :rtype:
         """
-
-        super().setUpClass()
 
     def test_default_fatlink_expiry_time(self):
         """

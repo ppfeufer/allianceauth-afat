@@ -5,11 +5,11 @@ Test our template tags
 # Django
 from django.template import Context, Template
 
-# Alliance Auth AFAT
-from afat.tests import BaseTestCase
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
 
 
-class TestAfatFilters(BaseTestCase):
+class TestAfatFilters(NoSocketsTestCase):
     """
     Test template filters
     """
@@ -31,7 +31,7 @@ class TestAfatFilters(BaseTestCase):
         self.assertInHTML(needle="May", haystack=rendered_template)
 
 
-class TestSumValuesFilter(BaseTestCase):
+class TestSumValuesFilter(NoSocketsTestCase):
     """
     Test the sum_values filter
     """

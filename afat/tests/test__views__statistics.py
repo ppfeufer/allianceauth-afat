@@ -1,8 +1,13 @@
+"""
+Test the statistics views for the AFAT application.
+"""
+
 # Standard Library
 import csv
 import datetime as dt
 import io
 from http import HTTPStatus
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 # Third Party
@@ -15,15 +20,13 @@ from django.urls import reverse
 
 # Alliance Auth
 from allianceauth.eveonline.models import EveCharacter
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Fat, FatLink
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import (
-    RequestStub,
-    add_character_to_user,
-    create_user_from_evecharacter,
-)
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 from afat.views import statistics as statistics_module
 from afat.views.statistics import _calculate_year_stats
 
@@ -43,13 +46,12 @@ def response_content_to_str(response) -> str:
     return response.content.decode(response.charset)
 
 
-class TestStatistics(BaseTestCase):
+class TestStatistics(NoSocketsTestCase):
     """
     Test the statistics views
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -57,63 +59,148 @@ class TestStatistics(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1101 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Q",
+            corporation_id=2101,
+            corporation_name="Q Continuum",
+            corporation_ticker="LXC",
+            alliance_id=3101,
+            alliance_name="Q Continuum",
+        )
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
         add_character_to_user(
-            user=cls.user_with_basic_access, character=cls.character_1101
+            user=self.user_with_basic_access, character=self.character_1101
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_stats_corporation_other, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.basic_access", "afat.stats_corporation_other"],
+        self.user_with_stats_corporation_other = AuthUtils.create_user(
+            username="Beverly_Crusher"
+        )
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_stats_corporation_other,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_stats_corporation_other,
+            character=self.character_1004,
+            is_main=True,
+        )
+        self.user_with_stats_corporation_other = (
+            AuthUtils.add_permissions_to_user_by_name(
+                perms=["afat.basic_access", "afat.stats_corporation_other"],
+                user=self.user_with_stats_corporation_other,
+                disconnect_signals=True,
+            )
         )
 
-        cls.user_with_stats_corporation_own, _ = create_user_from_evecharacter(
-            character_id=cls.character_1005.character_id,
-            permissions=["afat.basic_access", "afat.stats_corporation_own"],
+        self.user_with_stats_corporation_own = AuthUtils.create_user(
+            username="Deanna_Troi"
+        )
+        self.character_1005 = AuthUtils.add_main_character_2(
+            user=self.user_with_stats_corporation_own,
+            name="Deanna Troi",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_stats_corporation_own,
+            character=self.character_1005,
+            is_main=True,
+        )
+        self.user_with_stats_corporation_own = (
+            AuthUtils.add_permissions_to_user_by_name(
+                perms=["afat.basic_access", "afat.stats_corporation_own"],
+                user=self.user_with_stats_corporation_own,
+                disconnect_signals=True,
+            )
         )
 
         # Generate some FAT links and FATs
         afat_link_april_1 = FatLink.objects.create(
             fleet="April Fleet 1",
             hash="1231",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=4, day=1, tzinfo=dt.timezone.utc),
         )
         afat_link_april_2 = FatLink.objects.create(
             fleet="April Fleet 2",
             hash="1232",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=4, day=15, tzinfo=dt.timezone.utc),
         )
         afat_link_september = FatLink.objects.create(
             fleet="September Fleet",
             hash="1233",
-            creator=cls.user_with_basic_access,
-            character=cls.character_1001,
+            creator=self.user_with_basic_access,
+            character=self.character_1001,
             created=dt.datetime(year=2020, month=9, day=1, tzinfo=dt.timezone.utc),
         )
         # Ensure SDE ItemType instances exist and assign them to the Fat.ship FK
@@ -128,25 +215,25 @@ class TestStatistics(BaseTestCase):
         )[0]
 
         Fat.objects.create(
-            character=cls.character_1101,
+            character=self.character_1101,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1001,
+            character=self.character_1001,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1002,
+            character=self.character_1002,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1003,
+            character=self.character_1003,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
@@ -154,38 +241,38 @@ class TestStatistics(BaseTestCase):
             alliance_eve_id=3001,
         )
         Fat.objects.create(
-            character=cls.character_1004,
+            character=self.character_1004,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1005,
+            character=self.character_1005,
             fatlink=afat_link_april_1,
             shiptype="Omen",
             ship=omen,
         )
 
         Fat.objects.create(
-            character=cls.character_1101,
+            character=self.character_1101,
             fatlink=afat_link_april_2,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1004,
+            character=self.character_1004,
             fatlink=afat_link_april_2,
             shiptype="Thorax",
             ship=thorax,
         )
         Fat.objects.create(
-            character=cls.character_1002,
+            character=self.character_1002,
             fatlink=afat_link_april_2,
             shiptype="Thorax",
             ship=thorax,
         )
         Fat.objects.create(
-            character=cls.character_1003,
+            character=self.character_1003,
             fatlink=afat_link_april_2,
             shiptype="Omen",
             ship=omen,
@@ -194,19 +281,19 @@ class TestStatistics(BaseTestCase):
         )
 
         Fat.objects.create(
-            character=cls.character_1001,
+            character=self.character_1001,
             fatlink=afat_link_september,
             shiptype="Omen",
             ship=omen,
         )
         Fat.objects.create(
-            character=cls.character_1004,
+            character=self.character_1004,
             fatlink=afat_link_september,
             shiptype="Guardian",
             ship=guardian,
         )
         Fat.objects.create(
-            character=cls.character_1005,
+            character=self.character_1005,
             fatlink=afat_link_september,
             shiptype="Omen",
             ship=omen,
@@ -221,7 +308,7 @@ class TestStatistics(BaseTestCase):
         """
 
         result = _calculate_year_stats(
-            request=RequestStub(user=self.user_with_basic_access), year=2020
+            request=SimpleNamespace(user=self.user_with_basic_access), year=2020
         )
 
         self.assertDictEqual(
@@ -229,8 +316,8 @@ class TestStatistics(BaseTestCase):
             d2={
                 "total": {4: 4},
                 "characters": [
-                    ("Clark Kent", {4: 2}, 1002),
-                    ("Lex Luther", {4: 2}, 1101),
+                    ("Jean Luc Picard", {4: 2}, self.character_1002.character_id),
+                    ("Q", {4: 2}, self.character_1101.character_id),
                 ],
             },
         )
@@ -575,7 +662,7 @@ class TestStatistics(BaseTestCase):
             ship_name: counts[0] for ship_name, _color, counts in data_stacked[1]
         }
 
-        self.assertEqual(first=character_names, second=["Peter Parker"])
+        self.assertEqual(first=character_names, second=["Benjamin Sisko"])
         self.assertEqual(first=ship_counts, second={"Omen": 2})
 
     def test_should_not_show_all_corp_stats_for_user_with_stats_corporation_own(self):
@@ -677,6 +764,12 @@ class TestStatistics(BaseTestCase):
     def test_should_show_all_alliance_stats_with_month_for_user_with_stats_corporation_other(
         self,
     ):
+        """
+        Test should show all alliance stats with month for user with stats_corporation_other
+
+        :return:
+        """
+
         # given
         self.client.force_login(user=self.user_with_stats_corporation_other)
 
@@ -912,7 +1005,7 @@ class TestStatistics(BaseTestCase):
             character_id=9999,
             character_name="Main Character",
             corporation_id=2002,
-            corporation_name="Wayne Food",
+            corporation_name="Sisko's Creole Kitchen",
         )
         mock_get_main_character.return_value = main_character
         mock_character_filter.return_value.select_related.return_value = [
@@ -1014,7 +1107,7 @@ class TestStatistics(BaseTestCase):
         self.assertEqual(first=response["Content-Type"], second="text/csv")
         self.assertEqual(
             first=response["Content-Disposition"],
-            second='attachment; filename="wayne-food-member-fats-2020-4.csv"',
+            second='attachment; filename="sisko-s-creole-kitchen-member-fats-2020-4.csv"',
         )
         self.assertEqual(
             first=[field.strip() for field in rows[0]],
@@ -1028,7 +1121,13 @@ class TestStatistics(BaseTestCase):
         )
         self.assertEqual(
             first=[field.strip() for field in rows[1]],
-            second=["Peter Parker", "Wayne Food", "Peter Parker", "Wayne Food", "2"],
+            second=[
+                "Benjamin Sisko",
+                "Sisko's Creole Kitchen",
+                "Benjamin Sisko",
+                "Sisko's Creole Kitchen",
+                "2",
+            ],
         )
 
     def test_should_include_alternate_characters_owned_by_corporation_members(self):
@@ -1054,7 +1153,7 @@ class TestStatistics(BaseTestCase):
         data_rows = [[field.strip() for field in row] for row in rows[1:]]
 
         self.assertIn(
-            member=["Clark Kent", "Wayne Technologies", "Lex Luther", "Lexcorp", "2"],
+            member=["Jean Luc Picard", "Starfleet Command", "Q", "Q Continuum", "2"],
             container=data_rows,
         )
 
@@ -1083,10 +1182,10 @@ class TestStatistics(BaseTestCase):
         self.assertEqual(first=response.status_code, second=HTTPStatus.OK)
         self.assertIn(
             member=[
-                "Marry Jane",
-                "Wayne Technologies",
-                "Marry Jane",
-                "Wayne Technologies",
+                "Deanna Troi",
+                "Starfleet Command",
+                "Deanna Troi",
+                "Starfleet Command",
                 "1",
             ],
             container=data_rows,
@@ -1110,10 +1209,7 @@ class TestStatistics(BaseTestCase):
 
         response = (
             statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
-                request=request,
-                corpid=2002,
-                year=2020,
-                month=4,
+                request=request, corpid=2002, year=2020, month=4
             )
         )
 
@@ -1132,10 +1228,7 @@ class TestStatistics(BaseTestCase):
 
         response = (
             statistics_module.corporation_member_fats_csv.__wrapped__.__wrapped__(
-                request=request,
-                corpid=2002,
-                year=2020,
-                month=9,
+                request=request, corpid=2002, year=2020, month=9
             )
         )
 

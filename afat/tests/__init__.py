@@ -3,75 +3,15 @@ Initialize the tests
 """
 
 # Standard Library
-import socket
-
-# Django
-from django.test import TestCase
-
-# Alliance Auth AFAT
-from afat.tests.fixtures.load_allianceauth import load_allianceauth
+import secrets
 
 
-class SocketAccessError(Exception):
+def random_id(n: int = 26) -> int:
     """
-    Error raised when a test script accesses the network
+    Generate a random ID, used as EVE Id for testing purposes.
+
+    :param n: Number of bits for the random ID
+    :return: Randomly generated ID
     """
 
-
-class BaseTestCase(TestCase):
-    """
-    Variation of Django's TestCase class that prevents any network use.
-
-    Example:
-
-        .. code-block:: python
-
-            class TestMyStuff(BaseTestCase):
-                def test_should_do_what_i_need(self): ...
-
-    """
-
-    @classmethod
-    def setUpClass(cls):
-        """
-        Prevent any network access during tests.
-
-        :return:
-        :rtype:
-        """
-
-        cls.socket_original = socket.socket
-
-        socket.socket = cls.guard
-
-        load_allianceauth()
-
-        return super().setUpClass()
-
-    @classmethod
-    def tearDownClass(cls):
-        """
-        Restore network access after tests.
-
-        :return:
-        :rtype:
-        """
-
-        socket.socket = cls.socket_original
-
-        return super().tearDownClass()
-
-    @staticmethod
-    def guard(*args, **kwargs):
-        """
-        Prevent any network access during tests.
-
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        :return:
-        :rtype:
-        """
-
-        raise SocketAccessError("Attempted to access network")
+    return secrets.randbits(n)

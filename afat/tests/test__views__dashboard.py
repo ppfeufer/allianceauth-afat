@@ -1,3 +1,7 @@
+"""
+Test cases for the dashboard view in afat.views.dashboard.
+"""
+
 # Standard Library
 from datetime import timedelta
 from http import HTTPStatus
@@ -15,30 +19,35 @@ from django.utils import timezone
 
 # Alliance Auth
 from allianceauth.eveonline.models import EveCharacter
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Fat, FatLink
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import (
-    add_character_to_user,
-    create_user_from_evecharacter,
-)
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 from afat.views.dashboard import overview
 
 MODULE_PATH = "afat.views.dashboard"
 
 
 def response_content_to_str(response) -> str:
+    """
+    Convert the content of a Django HttpResponse to a string.
+
+    :param response:
+    :return:
+    """
+
     return response.content.decode(response.charset)
 
 
-class TestDashboard(BaseTestCase):
+class TestDashboard(NoSocketsTestCase):
     """
     Test the dashboard view
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -46,28 +55,57 @@ class TestDashboard(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        self.factory = RequestFactory()
 
-        cls.factory = RequestFactory()
-
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
-
-        cls.user, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id,
-            permissions=["afat.basic_access"],
+        self.user = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user, character=self.character_1001, is_main=True
+        )
+        self.user = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"], user=self.user, disconnect_signals=True
         )
 
-        add_character_to_user(user=cls.user, character=cls.character_1101)
+        self.character_1101 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Q",
+            corporation_id=2101,
+            corporation_name="Q Continuum",
+            corporation_ticker="LXC",
+            alliance_id=3101,
+            alliance_name="Q Continuum",
+        )
+        add_character_to_user(user=self.user, character=self.character_1101)
 
-        create_user_from_evecharacter(character_id=cls.character_1002.character_id)
+        standalone_user = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=standalone_user,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=standalone_user, character=self.character_1002, is_main=True
+        )
 
-        cls.afat_link = FatLink.objects.create(
+        self.afat_link = FatLink.objects.create(
             fleet="Demo Fleet",
             hash="123",
-            creator=cls.user,
-            character=cls.character_1001,
+            creator=self.user,
+            character=self.character_1001,
         )
         # Ensure we have at least one SDE SolarSystem and ItemType available for FAT records
         solar_system, _ = SolarSystem.objects.get_or_create(
@@ -77,8 +115,8 @@ class TestDashboard(BaseTestCase):
             id=1, defaults={"name": "Test Ship", "published": 1}
         )
 
-        cls.default_solar_system = solar_system
-        cls.default_ship = ship
+        self.default_solar_system = solar_system
+        self.default_ship = ship
 
     def _page_overview_request(self, user):
         """

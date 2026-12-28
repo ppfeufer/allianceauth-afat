@@ -11,22 +11,22 @@ from django.test import RequestFactory
 from django.utils import timezone
 
 # Alliance Auth
-from allianceauth.eveonline.models import EveCharacter
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import FatLink, Log
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import create_user_from_evecharacter
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 from afat.views.datatables import FatLinksTableView, LogsTableView
 
 
-class DataTableBaseTestCase(BaseTestCase):
+class TestDataTableBase(NoSocketsTestCase):
     """
     Base test setup for DataTable tests.
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -34,46 +34,114 @@ class DataTableBaseTestCase(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        super().setUp()
 
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-
-        cls.user_without_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id
+        self.user_without_access = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_without_access,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_without_access, character=self.character_1001, is_main=True
         )
 
-        cls.user_with_basic_access, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access"],
+        self.user_with_basic_access = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_basic_access,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_basic_access,
+            character=self.character_1002,
+            is_main=True,
+        )
+        self.user_with_basic_access = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access"],
+            user=self.user_with_basic_access,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1003.character_id,
-            permissions=["afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Benjamin_Sisko")
+        self.character_1003 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Benjamin Sisko",
+            character_id=random_id(),
+            corp_id=2002,
+            corp_name="Sisko's Creole Kitchen",
+            corp_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1003, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
-        cls.user_with_log_view, _ = create_user_from_evecharacter(
-            character_id=cls.character_1004.character_id,
-            permissions=["afat.log_view"],
+        self.user_with_log_view = AuthUtils.create_user(username="Beverly_Crusher")
+        self.character_1004 = AuthUtils.add_main_character_2(
+            user=self.user_with_log_view,
+            name="Beverly Crusher",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_log_view, character=self.character_1004, is_main=True
+        )
+        self.user_with_log_view = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.log_view"],
+            user=self.user_with_log_view,
+            disconnect_signals=True,
         )
 
-        cls.user_with_manage_and_log, _ = create_user_from_evecharacter(
-            character_id=cls.character_1005.character_id,
-            permissions=["afat.manage_afat", "afat.log_view"],
+        self.user_with_manage_and_log = AuthUtils.create_user(username="Deanna_Troi")
+        self.character_1005 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_and_log,
+            name="Deanna Troi",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_and_log,
+            character=self.character_1005,
+            is_main=True,
+        )
+        self.user_with_manage_and_log = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.manage_afat", "afat.log_view"],
+            user=self.user_with_manage_and_log,
+            disconnect_signals=True,
         )
 
 
-class TestFatLinksTableView(DataTableBaseTestCase):
+class TestFatLinksTableView(TestDataTableBase):
     """
     Tests for FatLinksTableView.
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -81,37 +149,37 @@ class TestFatLinksTableView(DataTableBaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
+        super().setUp()
 
         # Setup some FAT links
-        cls.fatlink1 = FatLink.objects.create(
+        self.fatlink1 = FatLink.objects.create(
             created="2023-03-15",
             fleet="Fleet Alpha",
-            creator=cls.user_with_basic_access,
+            creator=self.user_with_basic_access,
             hash="abc123",
         )
-        cls.fatlink2 = FatLink.objects.create(
+        self.fatlink2 = FatLink.objects.create(
             created="2022-11-20",
             fleet="Fleet Beta",
-            creator=cls.user_with_basic_access,
+            creator=self.user_with_basic_access,
             hash="def456",
         )
-        cls.fatlink3 = FatLink.objects.create(
+        self.fatlink3 = FatLink.objects.create(
             created="2023-07-05",
             fleet="Fleet Gamma",
-            creator=cls.user_with_basic_access,
+            creator=self.user_with_basic_access,
             hash="ghi789",
         )
-        cls.fatlink_current_year1 = FatLink.objects.create(
+        self.fatlink_current_year1 = FatLink.objects.create(
             created=timezone.now(),
             fleet="Fleet Delta",
-            creator=cls.user_with_basic_access,
+            creator=self.user_with_basic_access,
             hash="jkl012",
         )
-        cls.fatlink_current_year2 = FatLink.objects.create(
+        self.fatlink_current_year2 = FatLink.objects.create(
             created=timezone.now(),
             fleet="Fleet Epsilon",
-            creator=cls.user_with_basic_access,
+            creator=self.user_with_basic_access,
             hash="mno345",
         )
 
@@ -144,12 +212,20 @@ class TestFatLinksTableView(DataTableBaseTestCase):
         self.assertEqual(qs.count(), 1)
 
 
-class TestLogsTableView(DataTableBaseTestCase):
+class TestLogsTableView(TestDataTableBase):
     """
     Tests for LogsTableView.
     """
 
     def setUp(self):
+        """
+        Setup the test class for LogsTableView.
+
+        :return:
+        """
+
+        super().setUp()
+
         self.request = HttpRequest()
         self.view = LogsTableView()
         self.view.request = self.request

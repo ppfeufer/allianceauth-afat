@@ -3,33 +3,61 @@ Test checks for installed modules we might use
 """
 
 # Django
-from django.test import modify_settings
+from django.test import modify_settings, override_settings
+
+# Alliance Auth
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.app_settings import (
+    debug_enabled,
     fittings_installed,
     securegroups_installed,
     use_fittings_module_for_doctrines,
 )
 from afat.models import Setting
-from afat.tests import BaseTestCase
 
 
-class TestModulesInstalled(BaseTestCase):
+class TestDebugEnabled(NoSocketsTestCase):
+    """
+    Test if debug is enabled
+    """
+
+    @override_settings(DEBUG=True)
+    def test_debug_enabled_with_debug_true(self) -> None:
+        """
+        Test debug_enabled with DEBUG = True
+
+        :return:
+        :rtype:
+        """
+
+        self.assertTrue(debug_enabled())
+
+    @override_settings(DEBUG=False)
+    def test_debug_enabled_with_debug_false(self) -> None:
+        """
+        Test debug_enabled with DEBUG = False
+
+        :return:
+        :rtype:
+        """
+
+        self.assertFalse(debug_enabled())
+
+
+class TestModulesInstalled(NoSocketsTestCase):
     """
     Test if modules are installed
     """
 
-    @classmethod
-    def setUpClass(cls) -> None:
+    def setUp(self) -> None:
         """
         Setup the test class
 
         :return:
         :rtype:
         """
-
-        super().setUpClass()
 
     @modify_settings(INSTALLED_APPS={"remove": "fittings"})
     def test_for_fittings_installed_when_not_installed(self):

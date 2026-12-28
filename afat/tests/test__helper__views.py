@@ -1,9 +1,8 @@
 """
-Test AFAT helpers
+Tests for afat/helper/views.py.
 """
 
 # Standard Library
-from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -15,10 +14,10 @@ from django.utils import timezone
 # Alliance Auth
 from allianceauth.eveonline.models import EveCharacter
 from allianceauth.framework.api.user import get_main_character_name_from_user
+from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
-from afat.helper.fatlinks import get_esi_fleet_information_by_user
-from afat.helper.time import get_time_delta
 from afat.helper.views import (
     AFATUI,
     _cached_main_character_name,
@@ -29,22 +28,16 @@ from afat.helper.views import (
     user_has_any_perms,
 )
 from afat.models import Fat, FatLink, get_hash_on_save
-from afat.tests import BaseTestCase
-from afat.tests.fixtures.utils import (
-    add_character_to_user,
-    create_user_from_evecharacter,
-)
-
-MODULE_PATH = "afat.views.fatlinks"
+from afat.tests import random_id
+from afat.tests.fixtures.characters import add_character_to_user
 
 
-class TestHelpers(BaseTestCase):
+class TestConvertFatlinksToDict(NoSocketsTestCase):
     """
-    Test Helpers
+    Test case for the convert_fatlinks_to_dict helper function.
     """
 
-    @classmethod
-    def setUpClass(cls):
+    def setUp(self) -> None:
         """
         Setup the test class
 
@@ -52,109 +45,75 @@ class TestHelpers(BaseTestCase):
         :rtype:
         """
 
-        super().setUpClass()
-
-        cls.factory = RequestFactory()
+        self.factory = RequestFactory()
 
         # given
-        cls.character_1001 = EveCharacter.objects.get(character_id=1001)
-        cls.character_1002 = EveCharacter.objects.get(character_id=1002)
-        cls.character_1003 = EveCharacter.objects.get(character_id=1003)
-        cls.character_1004 = EveCharacter.objects.get(character_id=1004)
-        cls.character_1005 = EveCharacter.objects.get(character_id=1005)
-        cls.character_1101 = EveCharacter.objects.get(character_id=1101)
+        self.character_1101 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Q",
+            corporation_id=2101,
+            corporation_name="Q Continuum",
+            corporation_ticker="LXC",
+            alliance_id=3101,
+            alliance_name="Q Continuum",
+        )
+        self.character_1003 = EveCharacter.objects.create(
+            character_id=random_id(),
+            character_name="Benjamin Sisko",
+            corporation_id=2002,
+            corporation_name="Sisko's Creole Kitchen",
+            corporation_ticker="WYF",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
 
-        cls.user_with_add_fatlink, _ = create_user_from_evecharacter(
-            character_id=cls.character_1001.character_id,
-            permissions=["afat.basic_access", "afat.add_fatlink"],
+        self.user_with_add_fatlink = AuthUtils.create_user(username="William_Riker")
+        self.character_1001 = AuthUtils.add_main_character_2(
+            user=self.user_with_add_fatlink,
+            name="William Riker",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_add_fatlink, character=self.character_1001, is_main=True
+        )
+        self.user_with_add_fatlink = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.add_fatlink"],
+            user=self.user_with_add_fatlink,
+            disconnect_signals=True,
         )
 
         add_character_to_user(
-            user=cls.user_with_add_fatlink, character=cls.character_1101
+            user=self.user_with_add_fatlink, character=self.character_1101
         )
 
-        cls.user_with_manage_afat, _ = create_user_from_evecharacter(
-            character_id=cls.character_1002.character_id,
-            permissions=["afat.basic_access", "afat.manage_afat"],
+        self.user_with_manage_afat = AuthUtils.create_user(username="Jean_Luc_Picard")
+        self.character_1002 = AuthUtils.add_main_character_2(
+            user=self.user_with_manage_afat,
+            name="Jean Luc Picard",
+            character_id=random_id(),
+            corp_id=2001,
+            corp_name="Starfleet Command",
+            corp_ticker="WYT",
+            alliance_id=3001,
+            alliance_name="United Federation of Planets",
+        )
+        add_character_to_user(
+            user=self.user_with_manage_afat, character=self.character_1002, is_main=True
+        )
+        self.user_with_manage_afat = AuthUtils.add_permissions_to_user_by_name(
+            perms=["afat.basic_access", "afat.manage_afat"],
+            user=self.user_with_manage_afat,
+            disconnect_signals=True,
         )
 
         add_character_to_user(
-            user=cls.user_with_add_fatlink, character=cls.character_1003
+            user=self.user_with_add_fatlink, character=self.character_1003
         )
-
-    def test_helper_get_esi_fleet_information_by_user(self):
-        """
-        Test helper get_esi_fleet_information_by_user
-
-        :return:
-        :rtype:
-        """
-
-        fatlink_hash_fleet_1 = get_hash_on_save()
-        fatlink_1 = FatLink.objects.create(
-            created=timezone.now(),
-            fleet="April Fleet 1",
-            creator=self.user_with_add_fatlink,
-            character=self.character_1001,
-            hash=fatlink_hash_fleet_1,
-            is_esilink=True,
-            is_registered_on_esi=True,
-            esi_fleet_id="3726458287",
-        )
-
-        fatlink_hash_fleet_2 = get_hash_on_save()
-        fatlink_2 = FatLink.objects.create(
-            created=timezone.now(),
-            fleet="April Fleet 2",
-            creator=self.user_with_add_fatlink,
-            character=self.character_1101,
-            hash=fatlink_hash_fleet_2,
-            is_esilink=True,
-            is_registered_on_esi=True,
-            esi_fleet_id="372645827",
-        )
-
-        self.client.force_login(user=self.user_with_add_fatlink)
-
-        response = get_esi_fleet_information_by_user(user=self.user_with_add_fatlink)
-
-        self.assertDictEqual(
-            d1=response,
-            d2={
-                "has_open_esi_fleets": True,
-                "open_esi_fleets_list": [fatlink_1, fatlink_2],
-            },
-        )
-
-    def test_helper_get_time_delta(self):
-        """
-        Test helper get_time_delta
-
-        :return:
-        :rtype:
-        """
-
-        duration = 1812345
-        now = timezone.now()
-        expires = timedelta(minutes=duration) + now
-
-        self.client.force_login(user=self.user_with_add_fatlink)
-
-        total = get_time_delta(then=now, now=expires)
-        years = get_time_delta(then=now, now=expires, interval="years")
-        days = get_time_delta(then=now, now=expires, interval="days")
-        hours = get_time_delta(then=now, now=expires, interval="hours")
-        minutes = get_time_delta(then=now, now=expires, interval="minutes")
-        seconds = get_time_delta(then=now, now=expires, interval="seconds")
-
-        self.assertEqual(
-            first=total, second="3 years, 163 days, 13 hours, 45 minutes and 0 seconds"
-        )
-        self.assertEqual(first=years, second=3)
-        self.assertEqual(first=days, second=1258)
-        self.assertEqual(first=hours, second=30205)
-        self.assertEqual(first=minutes, second=1812345)
-        self.assertEqual(first=seconds, second=108740700)
 
     def test_helper_convert_fatlinks_to_dict(self):
         """
@@ -260,7 +219,7 @@ class TestHelpers(BaseTestCase):
                     'data-bs-tooltip="afat" '
                     f'data-url="{close_esi_tracking_url}" '
                     'data-body-text="<p>Are you sure you want to close ESI '
-                    'fleet with ID 3726458287 from Bruce Wayne?</p>" '
+                    'fleet with ID 3726458287 from William Riker?</p>" '
                     'data-confirm-text="Stop tracking"><i class="fa-solid '
                     'fa-times"></i></a><a class="btn btn-info btn-sm m-1" '
                     f'href="{edit_url_1}"><span class="fa-solid '
@@ -317,6 +276,8 @@ class TestHelpers(BaseTestCase):
         """
         Test that the view button is included when the user has add permission
         but not manage permission (covers the `if has_manage or has_add` branch).
+
+        :return:
         """
 
         self.client.force_login(user=self.user_with_add_fatlink)
@@ -348,6 +309,8 @@ class TestHelpers(BaseTestCase):
         """
         Test that neither view nor delete actions are included when the user has
         neither add nor manage permissions.
+
+        :return:
         """
 
         anon_user = SimpleNamespace()
@@ -370,7 +333,7 @@ class TestHelpers(BaseTestCase):
         self.assertEqual(result["actions"], "")
 
 
-class TestHelperConvertFatsToDict(BaseTestCase):
+class TestConvertFatsToDict(NoSocketsTestCase):
     """
     Test helper to convert fats to dict
     """
@@ -481,7 +444,7 @@ class TestHelperConvertFatsToDict(BaseTestCase):
         self.assertTrue(result["fleet_name"].startswith(expected_fleet_name_prefix))
 
 
-class TestHelperCachedMainCharacterName(BaseTestCase):
+class TestCachedMainCharacterName(NoSocketsTestCase):
     """
     Test _cached_main_character_name function
     """
@@ -549,7 +512,7 @@ class TestHelperCachedMainCharacterName(BaseTestCase):
         self.assertEqual(request._afat_cache["main_char_names"][None], "Anonymous")
 
 
-class TestHelperPermFlags(BaseTestCase):
+class TestPermFlags(NoSocketsTestCase):
     """
     Test _perm_flags function
     """
@@ -610,7 +573,7 @@ class TestHelperPermFlags(BaseTestCase):
         )
 
 
-class TestHelperGetRequestCache(BaseTestCase):
+class TestGetRequestCache(NoSocketsTestCase):
     """
     Test _get_request_cache function
     """
@@ -648,7 +611,7 @@ class TestHelperGetRequestCache(BaseTestCase):
         self.assertEqual(request._afat_cache, {})
 
 
-class TestUserHasAnyPerms(BaseTestCase):
+class TestUserHasAnyPerms(NoSocketsTestCase):
     """
     Test user_has_any_perms function
     """
@@ -656,6 +619,8 @@ class TestUserHasAnyPerms(BaseTestCase):
     def test_returns_true_for_active_superuser(self):
         """
         Active superusers should always have permissions.
+
+        :return:
         """
 
         user = SimpleNamespace()
@@ -670,6 +635,8 @@ class TestUserHasAnyPerms(BaseTestCase):
     def test_returns_based_on_has_perm_for_non_superuser(self):
         """
         Non-superusers should be evaluated by their has_perm results.
+
+        :return:
         """
 
         user = SimpleNamespace()
@@ -677,6 +644,14 @@ class TestUserHasAnyPerms(BaseTestCase):
         user.is_superuser = False
 
         def has_perm(perm, obj=None):
+            """
+            Check if the permission is allowed.
+
+            :param perm:
+            :param obj:
+            :return:
+            """
+
             return perm == "allow.me"
 
         user.has_perm = has_perm
