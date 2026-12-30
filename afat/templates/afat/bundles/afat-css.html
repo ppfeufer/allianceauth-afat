@@ -1,3 +1,5 @@
-{% load sri %}
+{% load afat static %}
 
-{% sri_static "afat/css/afat.min.css" %}
+{% with afat_css="afat/css/afat.min.css" %}
+    <link rel="stylesheet" href="{% static afat_css %}"{% afat_sri afat_css %}>
+{% endwith %}

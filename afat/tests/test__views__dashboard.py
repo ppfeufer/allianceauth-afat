@@ -24,8 +24,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Fat, FatLink
-from afat.tests import random_id
 from afat.tests.fixtures.characters import add_character_to_user
+from afat.tests.fixtures.randomise import random_id
 from afat.views.dashboard import overview
 
 MODULE_PATH = "afat.views.dashboard"

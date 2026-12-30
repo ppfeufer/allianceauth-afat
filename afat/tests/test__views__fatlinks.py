@@ -31,8 +31,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Duration, Fat, FatLink, Log
-from afat.tests import random_id
 from afat.tests.fixtures.characters import add_character_to_user
+from afat.tests.fixtures.randomise import random_id
 from afat.views import fatlinks as fatlinks_module
 
 MODULE_PATH = "afat.views.fatlinks"
@@ -1689,10 +1689,15 @@ class TestCreateEsiFatlinkCallback(TestFatlinksViewBase):
         Test creates new ESI FAT link and closes previous registered fleets
 
         :param mock_esi_result:
+        :type mock_esi_result:
         :param mock_esi:
+        :type mock_esi:
         :param mock_write_log:
+        :type mock_write_log:
         :param mock_process_delay:
+        :type mock_process_delay:
         :return:
+        :rtype:
         """
 
         fatlink_hash = "esi-cb-created"
@@ -1828,8 +1833,11 @@ class TestCreateEsiFatlink(TestFatlinksViewBase):
         Test stores form values in session and redirects to callback when form is valid
 
         :param mock_form:
+        :type mock_form:
         :param mock_get_hash:
+        :type mock_get_hash:
         :return:
+        :rtype:
         """
 
         request = self._build_request_for_create_esi_fatlink()

@@ -28,8 +28,8 @@ from afat.helper.views import (
     user_has_any_perms,
 )
 from afat.models import Fat, FatLink, get_hash_on_save
-from afat.tests import random_id
 from afat.tests.fixtures.characters import add_character_to_user
+from afat.tests.fixtures.randomise import random_id
 
 
 class TestConvertFatlinksToDict(NoSocketsTestCase):

@@ -48,6 +48,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Added
+
+- Template tag for AAv6 SRI update compatibility
+
 ## [6.5.0] - 2026-12-08
 
 ### Added
