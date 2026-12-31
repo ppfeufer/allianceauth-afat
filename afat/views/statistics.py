@@ -450,8 +450,7 @@ def corporation(  # pylint: disable=too-many-statements too-many-branches too-ma
             message=mark_safe(
                 s=gettext(
                     "<h4>Warning!</h4>"
-                    "<p>You do not have permission to view statistics "
-                    "for that corporation.</p>"
+                    "<p>You do not have permission to view statistics or this corporation.</p>"
                 )
             ),
         )
@@ -650,8 +649,7 @@ def corporation_member_fats_csv(
             message=mark_safe(
                 s=gettext(
                     "<h4>Warning!</h4>"
-                    "<p>You do not have permission to export statistics "
-                    "for that corporation.</p>"
+                    "<p>You do not have permission to export statistics for this corporation.</p>"
                 )
             ),
         )

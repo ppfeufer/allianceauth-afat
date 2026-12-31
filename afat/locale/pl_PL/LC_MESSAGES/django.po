@@ -1412,9 +1412,9 @@ msgid "This character is in a different corporation and their FATs are not count
 msgstr ""
 
 #: afat/views/statistics.py:452
-msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for that corporation.</p>"
+msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for this corporation.</p>"
 msgstr ""
 
 #: afat/views/statistics.py:652
-msgid "<h4>Warning!</h4><p>You do not have permission to export statistics for that corporation.</p>"
+msgid "<h4>Warning!</h4><p>You do not have permission to export statistics for this corporation.</p>"
 msgstr ""
