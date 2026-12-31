@@ -1403,11 +1403,11 @@ msgid "This character is in a different corporation and their FATs are not count
 msgstr ""
 
 #: afat/views/statistics.py:452
-msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for that corporation.</p>"
+msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for this corporation.</p>"
 msgstr "<h4>警告！</h4><p>你没有查看该公司统计资料的权限。</p>"
 
 #: afat/views/statistics.py:652
 #, fuzzy
-#| msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for that corporation.</p>"
-msgid "<h4>Warning!</h4><p>You do not have permission to export statistics for that corporation.</p>"
+#| msgid "<h4>Warning!</h4><p>You do not have permission to view statistics for this corporation.</p>"
+msgid "<h4>Warning!</h4><p>You do not have permission to export statistics for this corporation.</p>"
 msgstr "<h4>警告！</h4><p>你没有查看该公司统计资料的权限。</p>"
