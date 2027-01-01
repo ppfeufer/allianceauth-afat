@@ -1,5 +1,5 @@
 """
-Versioned static URLs to break browser caches when changing the app version.
+Template tags and filters for Alliance Auth AFAT
 """
 
 # Django

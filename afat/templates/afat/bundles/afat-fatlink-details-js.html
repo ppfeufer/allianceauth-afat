@@ -1,3 +1,5 @@
-{% load sri %}
+{% load aa_sri static %}
 
-{% sri_static "afat/javascript/afat-fatlink-details.min.js" %}
+{% with afat_fatlink_details_js="afat/javascript/afat-fatlink-details.min.js" %}
+    <script src="{% static afat_fatlink_details_js %}"{% aa_sri afat_fatlink_details_js %}></script>
+{% endwith %}

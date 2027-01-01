@@ -16,8 +16,8 @@ from allianceauth.utils.testing import NoSocketsTestCase
 
 # Alliance Auth AFAT
 from afat.models import Doctrine, Fat, FatLink, FleetType, get_hash_on_save
-from afat.tests import random_id
 from afat.tests.fixtures.characters import add_character_to_user
+from afat.tests.fixtures.randomise import random_id
 
 
 class TestGetHashOnSave(NoSocketsTestCase):

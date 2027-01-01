@@ -20,8 +20,8 @@ from afat.helper.fatlinks import (
     get_esi_fleet_information_by_user,
 )
 from afat.models import FatLink, get_hash_on_save
-from afat.tests import random_id
 from afat.tests.fixtures.characters import add_character_to_user
+from afat.tests.fixtures.randomise import random_id
 
 
 class TestGetEsiFleetInformationByUser(NoSocketsTestCase):
