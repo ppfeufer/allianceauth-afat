@@ -48,6 +48,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Changed
+
+- Use AA template tag for Django SRI compatibility
+
 ### Added
 
 - Template tag for AAv6 SRI update compatibility

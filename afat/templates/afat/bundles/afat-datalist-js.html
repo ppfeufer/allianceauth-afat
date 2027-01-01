@@ -1,5 +1,5 @@
-{% load afat static %}
+{% load aa_sri static %}
 
 {% with afat_datalist_js="afat/javascript/afat-datalist.min.js" %}
-    <script src="{% static afat_datalist_js %}" type="module"{% afat_sri afat_datalist_js %}></script>
+    <script src="{% static afat_datalist_js %}" type="module"{% aa_sri afat_datalist_js %}></script>
 {% endwith %}
